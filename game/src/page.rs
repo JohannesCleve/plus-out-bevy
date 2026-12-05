@@ -26,7 +26,10 @@ pub struct Page;
 /// in place, and nothing else changes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Area {
+    Stats,
+    Meter,
     Board,
+    Status,
 }
 
 /// The layout for a node that sits in `area`, centred in its row.

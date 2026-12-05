@@ -15,6 +15,7 @@ pub const CREAM: Color = Color::srgb_u8(0xF7, 0xEC, 0xD6);
 pub const CORAL: Color = Color::srgb_u8(0xFF, 0x8D, 0x75);
 pub const CORAL_DEEP: Color = Color::srgb_u8(0xD2, 0x38, 0x1F);
 pub const LIME: Color = Color::srgb_u8(0xC6, 0xFF, 0x2E);
+pub const DIM: Color = Color::srgb_u8(0x9A, 0xA8, 0xCC);
 pub const INK_ON_DEEP: Color = Color::srgb_u8(0xFF, 0xF8, 0xEA);
 
 /// Fredoka is a variable font: one file holds every weight from 300 to 700.
