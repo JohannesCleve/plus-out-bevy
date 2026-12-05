@@ -26,6 +26,7 @@ pub struct Page;
 /// in place, and nothing else changes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Area {
+    TopBar,
     Stats,
     Meter,
     Board,

@@ -15,6 +15,7 @@
 //!   - what the player may do right now,
 //!   - how long a hint stays valid,
 //!   - recording wins, and the star gate in front of each tier,
+//!   - parking the frontier board while a cleared board is replayed,
 //!   - how a seed makes a puzzle.
 
 use bevy::prelude::*;
@@ -34,6 +35,8 @@ pub enum Action {
     Restart,
     /// After a win: go to the frontier board. Refused while its tier is locked.
     NextBoard,
+    /// Bring this board to the table: a replay of a cleared board, or the frontier.
+    Play(u32),
 }
 
 /// A different board came onto the table. Not sent for a restart.
@@ -51,11 +54,15 @@ pub struct Dealt {
 /// only for the exact position it was asked for.
 ///
 /// Invariant: a won `session` is always recorded in `book`.
+///
+/// Invariant: `parked` is `Some` only while the table holds a board that is
+/// not the frontier. The parked session is the unfinished frontier board.
 #[derive(Resource)]
 pub struct Game {
     session: Session,
     /// Makes every board that is not in the book yet.
     seed: u64,
+    parked: Option<Session>,
     book: ProgressBook,
     hint: Option<Hint>,
 }
@@ -73,6 +80,7 @@ impl Game {
         Game {
             session: Session::new(Puzzle::generate(1, seed)),
             seed,
+            parked: None,
             book: ProgressBook::new(),
             hint: None,
         }
@@ -80,6 +88,11 @@ impl Game {
 
     pub fn session(&self) -> &Session {
         &self.session
+    }
+
+    /// Every cleared board and its best stars.
+    pub fn book(&self) -> &ProgressBook {
+        &self.book
     }
 
     /// The hint to show right now, if any.
@@ -91,8 +104,12 @@ impl Game {
     ///
     /// `None` when nothing is locked, and also while the frontier board is on
     /// the table: a board once dealt stays playable.
+    /// The same holds while it is parked.
     pub fn locked_tier(&self) -> Option<Tier> {
         if self.session.puzzle().number == self.book.frontier() {
+            return None;
+        }
+        if self.parked.is_some() {
             return None;
         }
         self.book.locked_frontier_tier()
@@ -103,6 +120,7 @@ impl Game {
     /// The one statement of what the player may do. `apply` refuses whatever
     /// this refuses, and `controls.rs` greys its buttons out from the same
     /// answer, so a button can never offer what the game would turn down.
+    /// `boards.rs` does the same for the cells of the boards screen.
     pub fn allows(&self, action: Action) -> bool {
         let playing = self.session.status() == Status::Playing;
         match action {
@@ -112,6 +130,11 @@ impl Game {
             Action::Restart => !self.session.history().is_empty(),
             Action::NextBoard => {
                 self.session.status() == Status::Won && self.locked_tier().is_none()
+            }
+            Action::Play(number) => {
+                let cleared = self.book.record_for(number).is_some();
+                let open = number == self.book.frontier() && self.locked_tier().is_none();
+                number != self.session.puzzle().number && (cleared || open)
             }
         }
     }
@@ -156,9 +179,30 @@ impl Game {
         }
     }
 
-    /// Puts board `number` on the table.
+    fn play(&mut self, number: u32) -> Dealt {
+        self.deal(number);
+        Dealt { new_tier: None }
+    }
+
+    /// Puts board `number` on the table: the parked session if it is that
+    /// board, the puzzle from the book for a replay, or else a new puzzle.
+    /// An unfinished frontier board that leaves the table is parked.
     fn deal(&mut self, number: u32) {
-        self.session = Session::new(Puzzle::generate(number, self.seed));
+        let unparked = self
+            .parked
+            .take_if(|parked| parked.puzzle().number == number);
+        let next = if let Some(session) = unparked {
+            session
+        } else if let Some(record) = self.book.record_for(number) {
+            Session::new(record.puzzle.clone())
+        } else {
+            Session::new(Puzzle::generate(number, self.seed))
+        };
+        let leaving = std::mem::replace(&mut self.session, next);
+        // The frontier board is never won: a win moves the frontier on.
+        if leaving.puzzle().number == self.book.frontier() {
+            self.parked = Some(leaving);
+        }
         self.hint = None;
     }
 }
@@ -176,6 +220,7 @@ fn apply(action: On<Action>, mut game: ResMut<Game>, mut commands: Commands) {
         Action::Hint => game.request_hint(),
         Action::Restart => game.restart(),
         Action::NextBoard => commands.trigger(game.next_board()),
+        Action::Play(number) => commands.trigger(game.play(number)),
     }
 }
 
@@ -440,5 +485,113 @@ mod tests {
         let game = world.resource::<Game>();
         assert!(!game.book.is_unlocked(Tier { index: 1 }));
         assert_eq!(game.locked_tier(), None);
+    }
+
+    #[test]
+    fn the_parked_frontier_is_never_locked() {
+        let mut world = frontier_dealt_before_the_gate();
+        send(&mut world, Action::Play(3));
+        let game = world.resource::<Game>();
+        assert_eq!(game.session().puzzle().number, 3);
+        assert!(game.parked.is_some());
+        assert_eq!(game.locked_tier(), None);
+        assert!(game.allows(Action::Play(16)));
+
+        send(&mut world, Action::Play(16));
+        assert_eq!(world.resource::<Game>().session().puzzle().number, 16);
+    }
+
+    #[test]
+    fn refuses_play_beyond_the_frontier() {
+        assert!(!Game::default().allows(Action::Play(2)));
+        let game = after(&winning_taps());
+        assert!(game.allows(Action::Play(2)));
+        assert!(!game.allows(Action::Play(3)));
+    }
+
+    #[test]
+    fn refuses_play_of_the_board_on_the_table() {
+        assert!(!Game::default().allows(Action::Play(1)));
+        assert!(!after(&winning_taps()).allows(Action::Play(1)));
+    }
+
+    #[test]
+    fn refuses_play_of_the_frontier_behind_a_locked_tier() {
+        let mut world = table();
+        clear_up_to(&mut world, 15, 1);
+        let game = world.resource::<Game>();
+        assert_eq!(game.book.frontier(), 16);
+        assert!(!game.allows(Action::Play(16)));
+        assert!(game.allows(Action::Play(14)));
+    }
+
+    #[test]
+    fn a_replay_is_the_puzzle_in_the_book() {
+        let mut world = table();
+        clear(&mut world, 3);
+        let cleared = world.resource::<Game>().session().puzzle().clone();
+        // Another seed makes another board 1, as a change to the generator would.
+        world.resource_mut::<Game>().seed = 1;
+        assert_ne!(Puzzle::generate(1, 1), cleared);
+
+        send(&mut world, Action::NextBoard);
+        send(&mut world, Action::Play(1));
+        assert_eq!(world.resource::<Game>().session().puzzle(), &cleared);
+    }
+
+    /// Board 2 on the table with one tap made, after clearing board 1.
+    fn one_tap_into_board_two() -> World {
+        let mut world = listening_table();
+        clear(&mut world, 3);
+        send(&mut world, Action::NextBoard);
+        send(&mut world, Action::Tap(0));
+        world
+    }
+
+    #[test]
+    fn a_replay_parks_the_frontier_and_play_brings_it_back() {
+        let mut world = one_tap_into_board_two();
+        let unfinished = world.resource::<Game>().session().clone();
+
+        send(&mut world, Action::Play(1));
+        let game = world.resource::<Game>();
+        assert_eq!(game.session().puzzle(), &game.book.records()[&1].puzzle);
+        assert!(game.session().history().is_empty());
+        assert_eq!(game.parked.as_ref(), Some(&unfinished));
+
+        send(&mut world, Action::Play(2));
+        let game = world.resource::<Game>();
+        assert_eq!(game.session(), &unfinished);
+        assert_eq!(game.parked, None);
+        let heard = &world.resource::<Heard>().0;
+        assert_eq!(heard[1..], [Dealt { new_tier: None }; 2]);
+    }
+
+    #[test]
+    fn next_board_after_a_replay_brings_the_parked_board_back() {
+        let mut world = one_tap_into_board_two();
+        let unfinished = world.resource::<Game>().session().clone();
+
+        send(&mut world, Action::Play(1));
+        clear(&mut world, 3);
+        send(&mut world, Action::NextBoard);
+        let game = world.resource::<Game>();
+        assert_eq!(game.session(), &unfinished);
+        assert_eq!(game.parked, None);
+    }
+
+    #[test]
+    fn a_replay_of_a_replay_keeps_the_parked_board() {
+        let mut world = listening_table();
+        clear_up_to(&mut world, 2, 3);
+        send(&mut world, Action::NextBoard);
+        send(&mut world, Action::Tap(0));
+        let unfinished = world.resource::<Game>().session().clone();
+
+        send(&mut world, Action::Play(1));
+        send(&mut world, Action::Play(2));
+        let game = world.resource::<Game>();
+        assert_eq!(game.session().puzzle().number, 2);
+        assert_eq!(game.parked.as_ref(), Some(&unfinished));
     }
 }

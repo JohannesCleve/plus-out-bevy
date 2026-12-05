@@ -6,6 +6,7 @@ use bevy::prelude::*;
 
 mod banner;
 mod board;
+mod boards;
 mod buttons;
 mod controls;
 mod game;
@@ -13,6 +14,7 @@ mod hint;
 mod hud;
 mod input;
 mod page;
+mod screens;
 mod theme;
 
 fn main() {
@@ -42,7 +44,7 @@ fn main() {
         .add_plugins(input::plugin)
         .add_plugins(hud::plugin)
         .add_plugins((buttons::plugin, controls::plugin, hint::plugin))
-        .add_plugins(banner::plugin)
+        .add_plugins((screens::plugin, boards::plugin, banner::plugin))
         .add_systems(Startup, spawn_camera)
         .run();
 }

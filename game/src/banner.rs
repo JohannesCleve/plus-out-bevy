@@ -1,6 +1,6 @@
 //! The banner that greets a new tier, "TIER 2" over "DEEP". It comes up when
 //! the player walks from the last board of one tier into the next, and goes
-//! after a few seconds or on a click.
+//! after a few seconds, on a click, or when the boards screen opens.
 //!
 //! The banner is an entity that owns its own lifetime. It is not a screen:
 //! nothing else in the game needs to know it is up.
@@ -11,6 +11,7 @@ use bevy::prelude::*;
 
 use crate::buttons::{self, Activate};
 use crate::game::Dealt;
+use crate::screens::Screen;
 use crate::theme::{self, Fonts};
 
 /// How long the banner stays up unless it is clicked, in seconds.
@@ -38,6 +39,7 @@ fn show_banner(dealt: On<Dealt>, fonts: Res<Fonts>, mut commands: Commands) {
             timer: Timer::from_seconds(SHOWN_FOR, TimerMode::Once),
         },
         buttons::plain(),
+        DespawnOnExit(Screen::Playing),
         Node {
             position_type: PositionType::Absolute,
             width: percent(100),
