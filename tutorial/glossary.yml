@@ -52,15 +52,47 @@ workspace:
   kind: rust
   means: "A group of crates that belong together. They share one `target` folder and one `Cargo.lock`."
 
-# Chapter 2 owes these. Chapter 1 shows a function and a variable but leaves
-# them for chapter 2, where the reader writes their own.
+array:
+  chapter: 2
+  kind: rust
+  means: "A fixed number of values of one type, stored side by side. Its length is part of its type, so `[u8; 25]` always holds exactly 25 `u8`s."
 
 function:
   chapter: 2
   kind: rust
   means: "A named piece of code, declared with `fn`, that takes arguments and can give back a value. Its last expression, written without a semicolon, is the value it returns."
 
+method:
+  chapter: 2
+  kind: rust
+  means: "A function that works on one value of a type. It's written inside `impl` with `self` as its first argument, and called with a dot, as in `board.tap(12)`."
+
+panic:
+  chapter: 2
+  kind: rust
+  means: "Rust stopping a program, or a test, because something happened that must never happen, such as reading past the end of an array. It names the file and line where it happened."
+
+reference:
+  chapter: 2
+  kind: rust
+  means: "A way to borrow a value without copying or moving it, written with `&`. `&self` borrows a value to read it, and `&mut self` borrows it to change it. Rust allows many readers or one changer at a time, never both."
+
+struct:
+  chapter: 2
+  kind: rust
+  means: "A type made of named fields, declared with `struct`."
+
+trait:
+  chapter: 2
+  kind: rust
+  means: "A set of abilities a type can have, such as `PartialEq` for comparing with `==`. `#[derive(...)]` writes the code for common traits, and `impl Default for Board` shows how to write it by hand."
+
 variable:
   chapter: 2
   kind: rust
   means: "A name for a value, made with `let`. It can't change unless it's made with `let mut`."
+
+vector:
+  chapter: 2
+  kind: rust
+  means: "A list that can grow, written `Vec`. `Vec::new()` makes an empty one, `push` adds an item at the end, and `vec![1, 2, 3]` makes one with items in it."

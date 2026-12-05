@@ -4,11 +4,11 @@ The chapters of the tutorial series, written in Markdown. The site at johannescl
 
 ## What is here
 
-- `01-set-up.md` is chapter 1. Each chapter is one file, numbered.
-- `steps/01-set-up/` is the reader's project as it stands at the end of chapter 1. Every step folder is a complete workspace that builds and passes its tests on its own.
+- `01-set-up.md` is chapter 1 and `02-the-board.md` is chapter 2. Each chapter is one file, numbered.
+- `steps/01-set-up/` is the reader's project as it stands at the end of chapter 1, and `steps/02-the-board/` at the end of chapter 2. Every step folder is a complete workspace that builds and passes its tests on its own.
 - `series.yml` is what the site says about the series as a whole: its title, a one-line summary and its tags.
 - `glossary.yml` lists every term the series explains, with the chapter that explains it. Terms for chapters not written yet are in it too, so no chapter forgets one.
-- `images/` holds the pictures. `pip-<mood>.svg` are Pip's eight moods. `01-*` belong to chapter 1.
+- `images/` holds the pictures. `pip-<mood>.svg` are Pip's eight moods. A picture that belongs to one chapter starts with that chapter's number, such as `01-cell-index.svg`.
 
 ## How to test a chapter
 
