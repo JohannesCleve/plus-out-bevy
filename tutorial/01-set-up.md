@@ -20,7 +20,7 @@ next: The board
 
 Over this series we build a puzzle game called Plus Out. We write it in Rust, draw it with the Bevy game engine, and finish with a version that runs in your browser. This is where we're heading:
 
-![The finished Plus Out: a 5 by 5 board of numbered tiles, with the taps left above it and the Undo, Hint and Restart buttons below it](images/01-the-game.jpg)
+![The finished Plus Out: a 5 by 5 board of numbered tiles, with the taps left above it and the Undo, Hint and Restart buttons below it](images/01-the-game.png)
 
 This first chapter gets your tools ready and writes the first lines of the game's rules.
 
