@@ -437,7 +437,7 @@ Two small challenges to try on your own. Chapter 2 works the same with or withou
 - `board.rs` holds the board's three constants. `lib.rs` names the module and re-exports the constants with `pub use`.
 - Tests are functions marked `#[test]` that check values with `assert_eq!`. `cargo test` runs them, and you've watched one fail and pass again.
 
-The finished code for this chapter is in [`steps/01-set-up`](steps/01-set-up). If something behaves differently on your machine, compare your files with those.
+The finished code for this chapter is in [`steps/01-set-up`](https://github.com/JohannesCleve/plus-out-bevy/tree/main/tutorial/steps/01-set-up). If something behaves differently on your machine, compare your files with those.
 
 > ![Pip, proud](images/pip-proud.svg)
 >

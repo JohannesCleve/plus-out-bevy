@@ -3,7 +3,8 @@
 # chapter that exists must be written in bold in that chapter. Terms planned
 # for a chapter that isn't written yet stay off the page until it is.
 #
-# kind is rust, bevy or cs (an idea from computer science).
+# kind is rust, cs (an idea from computer science), or the crate the term
+# belongs to, such as bevy.
 # In means, `backticks` mark code.
 
 attribute:

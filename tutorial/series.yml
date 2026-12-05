@@ -1,0 +1,5 @@
+# What johannescleve.com says about this series as a whole.
+title: Plus Out in Bevy
+summary: Build a puzzle game in Rust with the Bevy engine, from an empty folder to a game that runs in your browser.
+# Lowercase names of the languages and crates the series teaches.
+tags: [rust, bevy]

@@ -1,11 +1,12 @@
 # Plus Out in Bevy, the tutorial
 
-The chapters of the tutorial series, written as Markdown first. They move to the Astro site on johannescleve.com later.
+The chapters of the tutorial series, written in Markdown. The site at johannescleve.com reads them straight from this folder.
 
 ## What is here
 
 - `01-set-up.md` is chapter 1. Each chapter is one file, numbered.
 - `steps/01-set-up/` is the reader's project as it stands at the end of chapter 1. Every step folder is a complete workspace that builds and passes its tests on its own.
+- `series.yml` is what the site says about the series as a whole: its title, a one-line summary and its tags.
 - `glossary.yml` lists every term the series explains, with the chapter that explains it. Terms for chapters not written yet are in it too, so no chapter forgets one.
 - `images/` holds the pictures. `pip-<mood>.svg` are Pip's eight moods. `01-*` belong to chapter 1.
 
@@ -29,4 +30,5 @@ These keep the move to Astro mechanical.
 - **Optional depth sits in `<details class="deeper">`**, with a summary that starts "Go deeper:". The chapter must make sense to a reader who never opens one.
 - **When the game's code is an example of a general idea, name the idea once**, such as row-major order. It gives the reader a word to search for and a pattern to reuse in their own games.
 - **Each chapter ends with "Make it yours"** before the recap: one or two small challenges, with the answers in `<details>`. Later chapters must work with or without them.
+- **Links out of the chapter are full GitHub URLs**, such as the link to a step folder, so they work on GitHub and on the site alike. The site's build refuses a relative link in a chapter.
 - **Every command and every output is real.** Outputs were captured with Rust 1.100.1. A `text` code block shows output, and a `bash` block shows what to type.
