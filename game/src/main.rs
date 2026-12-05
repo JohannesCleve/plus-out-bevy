@@ -5,6 +5,7 @@ use bevy::asset::AssetMetaCheck;
 use bevy::prelude::*;
 
 mod animation;
+mod backdrop;
 mod banner;
 mod board;
 mod boards;
@@ -49,6 +50,7 @@ fn main() {
         .add_plugins((screens::plugin, boards::plugin, banner::plugin))
         .add_plugins(animation::plugin)
         .add_plugins(sound::plugin)
+        .add_plugins(backdrop::plugin)
         .add_systems(Startup, spawn_camera)
         .run();
 }
