@@ -17,6 +17,27 @@
 <body>
   <div id="stage"><canvas id="bevy"></canvas></div>
   <div id="loading">Loading</div>
+  <script>
+    // Browsers keep sound off until the player clicks or presses a key. The
+    // game opens its one AudioContext at startup, before that, and asks to
+    // resume it only then. So keep every context the page opens and resume
+    // it on each click or key press until it plays.
+    const audioContexts = [];
+    const BrowserAudioContext = window.AudioContext;
+    window.AudioContext = class extends BrowserAudioContext {
+      constructor(...args) {
+        super(...args);
+        audioContexts.push(this);
+      }
+    };
+    const resumeAudio = () => {
+      for (const context of audioContexts) {
+        if (context.state !== "running") context.resume();
+      }
+    };
+    window.addEventListener("pointerdown", resumeAudio, true);
+    window.addEventListener("keydown", resumeAudio, true);
+  </script>
   <script type="module">
     try {
       const { default: init } = await import("./plus_out.js");
