@@ -4329,7 +4329,11 @@ name = "plus_out"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "js-sys",
  "plus_out_core",
+ "serde",
+ "serde_json",
+ "web-sys",
 ]
 
 [[package]]

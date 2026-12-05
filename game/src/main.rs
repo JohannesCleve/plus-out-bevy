@@ -1,5 +1,6 @@
-//! Plus Out. The table of contents of the crate: one `mod` line and one
-//! place in an `add_plugins` call per module, in the order they were added.
+//! Plus Out. The table of contents of the crate: one `mod` line per module,
+//! and one place in an `add_plugins` call per plugin, in the order they were
+//! added.
 
 use bevy::asset::AssetMetaCheck;
 use bevy::prelude::*;
@@ -16,8 +17,11 @@ mod hint;
 mod hud;
 mod input;
 mod page;
+mod save;
 mod screens;
 mod sound;
+mod stars;
+mod storage;
 mod theme;
 
 fn main() {
@@ -51,6 +55,7 @@ fn main() {
         .add_plugins(animation::plugin)
         .add_plugins(sound::plugin)
         .add_plugins(backdrop::plugin)
+        .add_plugins((stars::plugin, save::plugin))
         .add_systems(Startup, spawn_camera)
         .run();
 }

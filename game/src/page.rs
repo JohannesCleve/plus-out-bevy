@@ -31,6 +31,7 @@ pub enum Area {
     Meter,
     Board,
     Status,
+    Stars,
     Controls,
 }
 

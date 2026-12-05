@@ -64,6 +64,9 @@ pub struct Dealt {
 ///
 /// Invariant: `parked` is `Some` only while the table holds a board that is
 /// not the frontier. The parked session is the unfinished frontier board.
+///
+/// Invariant: the board on the table is the frontier board, or a cleared
+/// board played from the puzzle the book holds for it.
 #[derive(Resource)]
 pub struct Game {
     session: Session,
@@ -72,6 +75,9 @@ pub struct Game {
     parked: Option<Session>,
     book: ProgressBook,
     hint: Option<Hint>,
+    /// Written only by a winning tap. `new_best()` reads it only while the
+    /// board is won, so a value left from an earlier board is never seen.
+    new_best: bool,
 }
 
 impl Default for Game {
@@ -90,7 +96,52 @@ impl Game {
             parked: None,
             book: ProgressBook::new(),
             hint: None,
+            new_best: false,
         }
+    }
+
+    /// A saved game put back together. `None` when the parts break one of
+    /// the invariants above, which the rules crate cannot see while it checks
+    /// each part alone.
+    ///
+    /// A win that comes back this way is not news, so `new_best()` is false.
+    pub fn from_parts(
+        seed: u64,
+        session: Session,
+        parked: Option<Session>,
+        book: ProgressBook,
+    ) -> Option<Game> {
+        let number = session.puzzle().number;
+        let frontier = book.frontier();
+        let from_the_book = book
+            .record_for(number)
+            .is_some_and(|record| record.puzzle == *session.puzzle());
+        if number != frontier && !from_the_book {
+            return None;
+        }
+        if let Some(stars) = session.stars() {
+            let held = book
+                .best_for(number)
+                .is_some_and(|best| best.union(stars) == best);
+            if !held {
+                return None;
+            }
+        }
+        if let Some(parked) = &parked {
+            let unfinished_frontier =
+                parked.puzzle().number == frontier && parked.status() != Status::Won;
+            if number == frontier || !unfinished_frontier {
+                return None;
+            }
+        }
+        Some(Game {
+            session,
+            seed,
+            parked,
+            book,
+            hint: None,
+            new_best: false,
+        })
     }
 
     pub fn session(&self) -> &Session {
@@ -105,6 +156,19 @@ impl Game {
     /// The hint to show right now, if any.
     pub fn hint(&self) -> Option<Hint> {
         self.hint
+    }
+
+    pub fn seed(&self) -> u64 {
+        self.seed
+    }
+
+    pub fn parked(&self) -> Option<&Session> {
+        self.parked.as_ref()
+    }
+
+    /// Whether the win on the table earned a star this board did not have.
+    pub fn new_best(&self) -> bool {
+        self.new_best && self.session.status() == Status::Won
     }
 
     /// The tier the player must earn stars for before `NextBoard` works.
@@ -154,7 +218,7 @@ impl Game {
         self.hint = None;
         let outcome = self.session.tap(index);
         if self.session.status() == Status::Won {
-            self.book.record(&self.session);
+            self.new_best = self.book.record(&self.session);
         }
         outcome
     }
@@ -414,6 +478,23 @@ mod tests {
         world.init_resource::<Heard>();
         world.add_observer(hear);
         world
+    }
+
+    #[test]
+    fn new_best_is_news_only_for_a_win_that_earned_a_star() {
+        let mut world = table();
+        clear(&mut world, 2);
+        assert!(world.resource::<Game>().new_best(), "a first clear");
+
+        send(&mut world, Action::Restart);
+        assert!(!world.resource::<Game>().new_best(), "nothing is won");
+
+        clear(&mut world, 1);
+        assert!(!world.resource::<Game>().new_best(), "one star after two");
+
+        send(&mut world, Action::Restart);
+        clear(&mut world, 3);
+        assert!(world.resource::<Game>().new_best(), "the par star is new");
     }
 
     #[test]
