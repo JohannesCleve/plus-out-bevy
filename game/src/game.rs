@@ -8,8 +8,8 @@
 //!   - reads state from `Res<Game>`, in systems that run when
 //!     `resource_changed::<Game>` is true.
 //!
-//! When a different board comes onto the table, `apply` also announces it
-//! with the event `Dealt`.
+//! `apply` also announces two moments as events: `Tapped` after every tap
+//! it accepted, and `Dealt` when a different board comes onto the table.
 //!
 //! Hides:
 //!   - what the player may do right now,
@@ -19,7 +19,7 @@
 //!   - how a seed makes a puzzle.
 
 use bevy::prelude::*;
-use plus_out_core::{CELL_COUNT, Hint, ProgressBook, Puzzle, Session, Status, Tier};
+use plus_out_core::{CELL_COUNT, Hint, ProgressBook, Puzzle, Session, Status, TapOutcome, Tier};
 
 /// A request to change the game. The whole write interface of this module.
 ///
@@ -38,6 +38,13 @@ pub enum Action {
     /// Bring this board to the table: a replay of a cleared board, or the frontier.
     Play(u32),
 }
+
+/// A tap was accepted.
+///
+/// `self.0.status` says whether this tap won or lost the board. When it is
+/// `Won`, the win is already in the book by the time any observer runs.
+#[derive(Event, Clone, Debug, PartialEq, Eq)]
+pub struct Tapped(pub TapOutcome);
 
 /// A different board came onto the table. Not sent for a restart.
 #[derive(Event, Clone, Copy, Debug, PartialEq, Eq)]
@@ -143,12 +150,13 @@ impl Game {
     // `allows` first, so these do not check again.
 
     /// The only way a win gets into the book.
-    fn tap(&mut self, index: usize) {
+    fn tap(&mut self, index: usize) -> Option<TapOutcome> {
         self.hint = None;
-        self.session.tap(index);
+        let outcome = self.session.tap(index);
         if self.session.status() == Status::Won {
             self.book.record(&self.session);
         }
+        outcome
     }
 
     fn undo(&mut self) {
@@ -215,7 +223,11 @@ fn apply(action: On<Action>, mut game: ResMut<Game>, mut commands: Commands) {
         return;
     }
     match *action {
-        Action::Tap(index) => game.tap(index),
+        Action::Tap(index) => {
+            if let Some(outcome) = game.tap(index) {
+                commands.trigger(Tapped(outcome));
+            }
+        }
         Action::Undo => game.undo(),
         Action::Hint => game.request_hint(),
         Action::Restart => game.restart(),
