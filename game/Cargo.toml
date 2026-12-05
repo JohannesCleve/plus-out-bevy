@@ -6,3 +6,4 @@ publish = false
 
 [dependencies]
 bevy = { workspace = true, features = ["2d", "ui"] }
+plus_out_core = { path = "../core" }

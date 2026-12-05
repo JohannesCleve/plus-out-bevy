@@ -4322,6 +4322,7 @@ name = "plus_out"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "plus_out_core",
 ]
 
 [[package]]

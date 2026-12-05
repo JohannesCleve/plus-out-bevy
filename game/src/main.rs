@@ -4,6 +4,11 @@
 use bevy::asset::AssetMetaCheck;
 use bevy::prelude::*;
 
+mod board;
+mod game;
+mod page;
+mod theme;
+
 fn main() {
     App::new()
         .add_plugins(
@@ -26,7 +31,8 @@ fn main() {
                     ..default()
                 }),
         )
-        .insert_resource(ClearColor(Color::srgb_u8(0x0B, 0x15, 0x30)))
+        .insert_resource(ClearColor(theme::NAVY))
+        .add_plugins((theme::plugin, page::plugin, game::plugin, board::plugin))
         .add_systems(Startup, spawn_camera)
         .run();
 }

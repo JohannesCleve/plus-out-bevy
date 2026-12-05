@@ -1,0 +1,81 @@
+//! The one page of the game: a column of named rows, scaled to fit the window.
+//!
+//! A module that wants to show something spawns its own node into a row:
+//!
+//!     commands.spawn((page::area(Area::Board), ChildOf(*page), ..));
+//!
+//! with `page: Single<Entity, With<Page>>`. The page never lists its
+//! children, so a new row's content arrives without editing this file.
+//!
+//! Hides: the grid tracks, the design size and the window-fit maths.
+
+use bevy::prelude::*;
+use bevy::window::PrimaryWindow;
+
+/// The size the page is designed at, in UI pixels. `fit_page` scales it.
+const WIDTH: f32 = 440.0;
+const HEIGHT: f32 = 780.0;
+
+/// Marks the page root. There is exactly one, alive for the whole run.
+#[derive(Component)]
+pub struct Page;
+
+/// The rows of the page, top to bottom. The order here is the order on screen.
+///
+/// The single list of rows in the crate. A new row is one new line here,
+/// in place, and nothing else changes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Area {
+    Board,
+}
+
+/// The layout for a node that sits in `area`, centred in its row.
+/// Use struct update to change the rest:
+/// `Node { padding: UiRect::all(px(16)), ..page::area(Area::Board) }`.
+pub fn area(area: Area) -> Node {
+    Node {
+        // Grid lines count from 1.
+        grid_row: GridPlacement::start(area as i16 + 1),
+        // A fixed column too, so two nodes in one row overlap instead of
+        // making the grid grow a second column.
+        grid_column: GridPlacement::start(1),
+        justify_self: JustifySelf::Center,
+        ..default()
+    }
+}
+
+pub fn plugin(app: &mut App) {
+    // PreStartup, so that every module's `Startup` system finds the page.
+    app.add_systems(PreStartup, spawn_page)
+        .add_systems(Update, fit_page);
+}
+
+fn spawn_page(mut commands: Commands) {
+    // No `grid_template_rows`: each child's `grid_row` makes its row, sized to content.
+    commands.spawn((
+        Page,
+        Node {
+            width: percent(100),
+            height: percent(100),
+            display: Display::Grid,
+            grid_template_columns: RepeatedGridTrack::px(1, WIDTH),
+            justify_content: JustifyContent::Center,
+            align_content: AlignContent::Center,
+            row_gap: px(14),
+            ..default()
+        },
+    ));
+}
+
+/// Shrinks or grows the whole UI so the designed page fits the window.
+fn fit_page(window: Single<&Window, With<PrimaryWindow>>, mut scale: ResMut<UiScale>) {
+    let fit = (window.width() / WIDTH).min(window.height() / HEIGHT);
+    // A minimised window can report a size of zero.
+    if fit <= 0.0 {
+        return;
+    }
+    // Writing only on a change keeps the UI layout from being redone every frame.
+    if scale.0 != fit {
+        scale.0 = fit;
+    }
+}
