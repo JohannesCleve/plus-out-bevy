@@ -16,6 +16,7 @@ mod hud;
 mod input;
 mod page;
 mod screens;
+mod sound;
 mod theme;
 
 fn main() {
@@ -47,6 +48,7 @@ fn main() {
         .add_plugins((buttons::plugin, controls::plugin, hint::plugin))
         .add_plugins((screens::plugin, boards::plugin, banner::plugin))
         .add_plugins(animation::plugin)
+        .add_plugins(sound::plugin)
         .add_systems(Startup, spawn_camera)
         .run();
 }

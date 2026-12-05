@@ -5,5 +5,5 @@ edition.workspace = true
 publish = false
 
 [dependencies]
-bevy = { workspace = true, features = ["2d", "ui"] }
+bevy = { workspace = true, features = ["2d", "ui", "bevy_audio", "wav"] }
 plus_out_core = { path = "../core" }
