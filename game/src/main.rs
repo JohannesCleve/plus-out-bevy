@@ -6,6 +6,7 @@ use bevy::prelude::*;
 
 mod board;
 mod game;
+mod input;
 mod page;
 mod theme;
 
@@ -33,6 +34,7 @@ fn main() {
         )
         .insert_resource(ClearColor(theme::NAVY))
         .add_plugins((theme::plugin, page::plugin, game::plugin, board::plugin))
+        .add_plugins(input::plugin)
         .add_systems(Startup, spawn_camera)
         .run();
 }
