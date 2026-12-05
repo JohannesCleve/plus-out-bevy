@@ -30,6 +30,7 @@ pub enum Area {
     Meter,
     Board,
     Status,
+    Controls,
 }
 
 /// The layout for a node that sits in `area`, centred in its row.

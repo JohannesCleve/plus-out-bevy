@@ -246,24 +246,11 @@ fn paint_status(game: Res<Game>, mut line: Single<(&mut Text, &mut TextColor), W
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::game::testing;
     use plus_out_core::Puzzle;
 
     fn board_one() -> Session {
         Session::new(Puzzle::generate(1, 0))
-    }
-
-    /// Taps that never clear the board, until the allowance runs out.
-    fn fail(session: &mut Session) {
-        while session.status() == Status::Playing {
-            for index in 0..plus_out_core::CELL_COUNT {
-                let mut trial = session.clone();
-                trial.tap(index);
-                if trial.status() != Status::Won {
-                    session.tap(index);
-                    break;
-                }
-            }
-        }
     }
 
     #[test]
@@ -298,10 +285,9 @@ mod tests {
 
     #[test]
     fn status_says_out_of_taps_after_failing() {
-        let mut session = board_one();
-        fail(&mut session);
-        assert_eq!(session.status(), Status::Failed);
-        assert_eq!(status(&session), ("OUT OF TAPS", theme::CORAL));
+        let game = testing::after(&testing::failing_taps());
+        assert_eq!(game.session().status(), Status::Failed);
+        assert_eq!(status(game.session()), ("OUT OF TAPS", theme::CORAL));
     }
 
     #[test]
