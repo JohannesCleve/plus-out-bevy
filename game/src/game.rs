@@ -1,5 +1,6 @@
 //! The game on the table. Owns the rules session and is the only module
-//! that can change it.
+//! that can change it. The same goes for the progress book, the record of
+//! every cleared board.
 //!
 //! Everyone else:
 //!   - asks for a change with `commands.trigger(Action::..)`,
@@ -7,13 +8,17 @@
 //!   - reads state from `Res<Game>`, in systems that run when
 //!     `resource_changed::<Game>` is true.
 //!
+//! When a different board comes onto the table, `apply` also announces it
+//! with the event `Dealt`.
+//!
 //! Hides:
 //!   - what the player may do right now,
 //!   - how long a hint stays valid,
+//!   - recording wins, and the star gate in front of each tier,
 //!   - how a seed makes a puzzle.
 
 use bevy::prelude::*;
-use plus_out_core::{CELL_COUNT, Hint, Puzzle, Session, Status};
+use plus_out_core::{CELL_COUNT, Hint, ProgressBook, Puzzle, Session, Status, Tier};
 
 /// A request to change the game. The whole write interface of this module.
 ///
@@ -27,6 +32,16 @@ pub enum Action {
     Hint,
     /// Start the board on the table again. Also "retry" and "try again".
     Restart,
+    /// After a win: go to the frontier board. Refused while its tier is locked.
+    NextBoard,
+}
+
+/// A different board came onto the table. Not sent for a restart.
+#[derive(Event, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Dealt {
+    /// `Some` when the player walked from the last board of one tier straight
+    /// into the first board of the next.
+    pub new_tier: Option<Tier>,
 }
 
 /// All rules state of the running game. Its fields are private, so no
@@ -34,9 +49,14 @@ pub enum Action {
 ///
 /// Invariant: `hint` is `Some` only while the session is being played, and
 /// only for the exact position it was asked for.
+///
+/// Invariant: a won `session` is always recorded in `book`.
 #[derive(Resource)]
 pub struct Game {
     session: Session,
+    /// Makes every board that is not in the book yet.
+    seed: u64,
+    book: ProgressBook,
     hint: Option<Hint>,
 }
 
@@ -52,6 +72,8 @@ impl Game {
     pub fn new(seed: u64) -> Game {
         Game {
             session: Session::new(Puzzle::generate(1, seed)),
+            seed,
+            book: ProgressBook::new(),
             hint: None,
         }
     }
@@ -63,6 +85,17 @@ impl Game {
     /// The hint to show right now, if any.
     pub fn hint(&self) -> Option<Hint> {
         self.hint
+    }
+
+    /// The tier the player must earn stars for before `NextBoard` works.
+    ///
+    /// `None` when nothing is locked, and also while the frontier board is on
+    /// the table: a board once dealt stays playable.
+    pub fn locked_tier(&self) -> Option<Tier> {
+        if self.session.puzzle().number == self.book.frontier() {
+            return None;
+        }
+        self.book.locked_frontier_tier()
     }
 
     /// Whether `action` would change the game right now.
@@ -77,15 +110,22 @@ impl Game {
             Action::Undo => self.session.can_undo(),
             Action::Hint => playing && !matches!(self.hint, Some(Hint::Tap(_))),
             Action::Restart => !self.session.history().is_empty(),
+            Action::NextBoard => {
+                self.session.status() == Status::Won && self.locked_tier().is_none()
+            }
         }
     }
 
     // Private from here. `apply` is the only caller, and it has asked
     // `allows` first, so these do not check again.
 
+    /// The only way a win gets into the book.
     fn tap(&mut self, index: usize) {
         self.hint = None;
         self.session.tap(index);
+        if self.session.status() == Status::Won {
+            self.book.record(&self.session);
+        }
     }
 
     fn undo(&mut self) {
@@ -102,10 +142,29 @@ impl Game {
         self.hint = None;
         self.session.restart();
     }
+
+    /// Deals the frontier board. `new_tier` is set when that walks from the
+    /// last board of one tier into the first board of the next.
+    fn next_board(&mut self) -> Dealt {
+        let from = self.session.puzzle().number;
+        let to = self.book.frontier();
+        self.deal(to);
+        let tier = Tier::for_board(to);
+        let walked_in = from + 1 == to && tier != Tier::for_board(from);
+        Dealt {
+            new_tier: if walked_in { Some(tier) } else { None },
+        }
+    }
+
+    /// Puts board `number` on the table.
+    fn deal(&mut self, number: u32) {
+        self.session = Session::new(Puzzle::generate(number, self.seed));
+        self.hint = None;
+    }
 }
 
 /// The single writer. Every change to `Game` in the whole crate happens here.
-fn apply(action: On<Action>, mut game: ResMut<Game>) {
+fn apply(action: On<Action>, mut game: ResMut<Game>, mut commands: Commands) {
     // Asking only reads `game`. Bevy marks a resource as changed when it is
     // borrowed mutably, so a refused request repaints nothing.
     if !game.allows(*action) {
@@ -116,6 +175,7 @@ fn apply(action: On<Action>, mut game: ResMut<Game>) {
         Action::Undo => game.undo(),
         Action::Hint => game.request_hint(),
         Action::Restart => game.restart(),
+        Action::NextBoard => commands.trigger(game.next_board()),
     }
 }
 
@@ -134,6 +194,14 @@ pub mod testing {
         world.insert_resource(Game::default());
         world.add_observer(apply);
         world
+    }
+
+    /// Sends one request, then runs what the observers queued, such as
+    /// `Dealt`. In the running game Bevy does that second step itself,
+    /// because a request arrives there as a command.
+    pub fn send(world: &mut World, action: Action) {
+        world.trigger(action);
+        world.flush();
     }
 
     /// The game after sending `actions` one by one.
@@ -170,11 +238,45 @@ pub mod testing {
         }
         taps
     }
+
+    /// Clears the board on the table and earns `stars`, from 1 to 3.
+    /// A hint costs the par star and an undo the no-undo star.
+    pub fn clear(world: &mut World, stars: usize) {
+        if stars < 3 {
+            send(world, Action::Hint);
+        }
+        if stars < 2 {
+            let session = world.resource::<Game>().session().clone();
+            let wasted = (0..CELL_COUNT)
+                .find(|&index| {
+                    let mut trial = session.clone();
+                    trial.tap(index);
+                    trial.status() != Status::Won
+                })
+                .expect("some tap does not clear the board");
+            send(world, Action::Tap(wasted));
+            send(world, Action::Undo);
+        }
+        let solution = world.resource::<Game>().session().puzzle().solution.clone();
+        for index in solution {
+            send(world, Action::Tap(index));
+        }
+    }
+
+    /// Clears boards 1 to `last` one after another, each earning `stars`.
+    /// The won board `last` stays on the table.
+    pub fn clear_up_to(world: &mut World, last: u32, stars: usize) {
+        clear(world, stars);
+        for _ in 1..last {
+            send(world, Action::NextBoard);
+            clear(world, stars);
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::testing::{after, failing_taps, table, winning_taps};
+    use super::testing::{after, clear, clear_up_to, failing_taps, send, table, winning_taps};
     use super::*;
 
     #[test]
@@ -239,5 +341,104 @@ mod tests {
         assert_eq!(*world.resource::<Game>().session(), before);
         assert_eq!(world.resource::<Game>().hint(), None);
         assert_eq!(world.resource_ref::<Game>().last_changed(), changed);
+    }
+
+    /// Every `Dealt` the table announced, in order.
+    #[derive(Resource, Default)]
+    struct Heard(Vec<Dealt>);
+
+    fn hear(dealt: On<Dealt>, mut heard: ResMut<Heard>) {
+        heard.0.push(*dealt);
+    }
+
+    /// A table with a second observer that writes down every `Dealt`.
+    fn listening_table() -> World {
+        let mut world = table();
+        world.init_resource::<Heard>();
+        world.add_observer(hear);
+        world
+    }
+
+    #[test]
+    fn refuses_next_board_before_a_win() {
+        assert!(!Game::default().allows(Action::NextBoard));
+        assert!(!after(&[Action::Tap(0)]).allows(Action::NextBoard));
+        assert!(!after(&failing_taps()).allows(Action::NextBoard));
+    }
+
+    #[test]
+    fn the_winning_tap_records_the_board_once() {
+        let mut world = table();
+        let mut taps = winning_taps();
+        let last = taps.pop().expect("a board takes at least one tap");
+        for tap in taps {
+            send(&mut world, tap);
+        }
+        assert!(world.resource::<Game>().book.records().is_empty());
+
+        send(&mut world, last);
+        let game = world.resource::<Game>();
+        assert_eq!(game.book.records().len(), 1);
+        assert_eq!(game.book.best_for(1), game.session().stars());
+        assert_eq!(game.book.frontier(), 2);
+    }
+
+    #[test]
+    fn next_board_after_board_one_deals_board_two() {
+        let mut world = listening_table();
+        clear(&mut world, 3);
+        send(&mut world, Action::NextBoard);
+
+        let game = world.resource::<Game>();
+        assert_eq!(game.session().puzzle().number, 2);
+        assert!(game.session().history().is_empty());
+        assert_eq!(world.resource::<Heard>().0, [Dealt { new_tier: None }]);
+    }
+
+    #[test]
+    fn walking_into_tier_two_with_enough_stars_names_it() {
+        let mut world = listening_table();
+        clear_up_to(&mut world, 15, 3);
+        assert_eq!(world.resource::<Game>().locked_tier(), None);
+        send(&mut world, Action::NextBoard);
+
+        assert_eq!(world.resource::<Game>().session().puzzle().number, 16);
+        let heard = &world.resource::<Heard>().0;
+        assert_eq!(heard.len(), 15);
+        assert!(heard[..14].iter().all(|dealt| dealt.new_tier.is_none()));
+        assert_eq!(heard[14].new_tier, Some(Tier { index: 1 }));
+        assert_eq!(heard[14].new_tier.map(|tier| tier.number()), Some(2));
+    }
+
+    #[test]
+    fn too_few_stars_keep_tier_two_locked() {
+        let mut world = listening_table();
+        clear_up_to(&mut world, 15, 1);
+        let game = world.resource::<Game>();
+        assert_eq!(game.session().status(), Status::Won);
+        assert_eq!(game.locked_tier(), Some(Tier { index: 1 }));
+        assert!(!game.allows(Action::NextBoard));
+
+        send(&mut world, Action::NextBoard);
+        assert_eq!(world.resource::<Game>().session().puzzle().number, 15);
+        assert_eq!(world.resource::<Heard>().0.len(), 14);
+    }
+
+    /// Board 16 on the table with only 15 stars in tier 1. No request reaches
+    /// this, because a tier never closes once it is open. It stands for a
+    /// board that was dealt under rules that have changed since.
+    fn frontier_dealt_before_the_gate() -> World {
+        let mut world = table();
+        clear_up_to(&mut world, 15, 1);
+        world.resource_mut::<Game>().session = Session::new(Puzzle::generate(16, 0));
+        world
+    }
+
+    #[test]
+    fn the_frontier_board_on_the_table_is_never_locked() {
+        let world = frontier_dealt_before_the_gate();
+        let game = world.resource::<Game>();
+        assert!(!game.book.is_unlocked(Tier { index: 1 }));
+        assert_eq!(game.locked_tier(), None);
     }
 }

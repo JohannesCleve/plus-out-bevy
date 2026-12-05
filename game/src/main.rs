@@ -4,6 +4,7 @@
 use bevy::asset::AssetMetaCheck;
 use bevy::prelude::*;
 
+mod banner;
 mod board;
 mod buttons;
 mod controls;
@@ -41,6 +42,7 @@ fn main() {
         .add_plugins(input::plugin)
         .add_plugins(hud::plugin)
         .add_plugins((buttons::plugin, controls::plugin, hint::plugin))
+        .add_plugins(banner::plugin)
         .add_systems(Startup, spawn_camera)
         .run();
 }

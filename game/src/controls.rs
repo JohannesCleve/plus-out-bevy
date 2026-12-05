@@ -28,6 +28,7 @@ enum Control {
     Retry,
     /// Restart, offered after a win with fewer than three stars. Never asks first.
     TryAgain,
+    Next,
 }
 
 /// `None`: hidden. `Some(false)`: visible but greyed out. `Some(true)`: usable.
@@ -45,6 +46,7 @@ fn shown(control: Control, game: &Game) -> Option<bool> {
         Control::Restart => status == Status::Playing,
         Control::Retry => status == Status::Failed,
         Control::TryAgain => status == Status::Won && !perfect,
+        Control::Next => status == Status::Won && game.locked_tier().is_none(),
     };
     if !visible {
         return None;
@@ -58,6 +60,7 @@ fn action(control: Control) -> Action {
         Control::Undo => Action::Undo,
         Control::Hint => Action::Hint,
         Control::Restart | Control::Retry | Control::TryAgain => Action::Restart,
+        Control::Next => Action::NextBoard,
     }
 }
 
@@ -70,6 +73,7 @@ fn question(control: Control, game: &Game) -> Option<&'static str> {
         }
         Control::Restart => Some("Start this board again?"),
         Control::Undo | Control::Hint | Control::Retry | Control::TryAgain => None,
+        Control::Next => None,
     }
 }
 
@@ -116,6 +120,10 @@ fn spawn_controls(mut commands: Commands, page: Single<Entity, With<Page>>, font
             (
                 Control::TryAgain,
                 buttons::pill("TRY AGAIN", Look::Primary, &fonts)
+            ),
+            (
+                Control::Next,
+                buttons::pill("NEXT BOARD", Look::Primary, &fonts)
             ),
         ],
     ));
@@ -206,6 +214,7 @@ fn click_control(
 
 /// U or Z undo, H hint, R restart (whichever of the three restarts is on
 /// offer). While a dialog is open: Enter yes, Escape no.
+/// N or Enter next board, when no dialog is open.
 fn keys(
     keys: Res<ButtonInput<KeyCode>>,
     game: Res<Game>,
@@ -235,6 +244,8 @@ fn keys(
             return;
         };
         restart
+    } else if keys.any_just_pressed([KeyCode::KeyN, KeyCode::Enter]) {
+        Control::Next
     } else {
         return;
     };
@@ -265,19 +276,20 @@ mod tests {
     use super::*;
     use crate::game::testing;
 
-    const ALL: [Control; 5] = [
+    const ALL: [Control; 6] = [
         Control::Undo,
         Control::Hint,
         Control::Restart,
         Control::Retry,
         Control::TryAgain,
+        Control::Next,
     ];
 
-    fn shown_all(game: &Game) -> [Option<bool>; 5] {
+    fn shown_all(game: &Game) -> [Option<bool>; 6] {
         ALL.map(|control| shown(control, game))
     }
 
-    fn questions_all(game: &Game) -> [Option<&'static str>; 5] {
+    fn questions_all(game: &Game) -> [Option<&'static str>; 6] {
         ALL.map(|control| question(control, game))
     }
 
@@ -289,7 +301,7 @@ mod tests {
         let game = testing::after(&[]);
         assert_eq!(
             shown_all(&game),
-            [Some(false), Some(true), Some(false), None, None]
+            [Some(false), Some(true), Some(false), None, None, None]
         );
     }
 
@@ -298,11 +310,11 @@ mod tests {
         let game = testing::after(&[Action::Tap(0)]);
         assert_eq!(
             shown_all(&game),
-            [Some(true), Some(true), Some(true), None, None]
+            [Some(true), Some(true), Some(true), None, None, None]
         );
         assert_eq!(
             questions_all(&game),
-            [None, HINT_QUESTION, RESTART_QUESTION, None, None]
+            [None, HINT_QUESTION, RESTART_QUESTION, None, None, None]
         );
     }
 
@@ -316,21 +328,24 @@ mod tests {
     fn failing_shows_undo_and_retry() {
         let game = testing::after(&testing::failing_taps());
         assert_eq!(game.session().status(), Status::Failed);
-        assert_eq!(shown_all(&game), [Some(true), None, None, Some(true), None]);
+        assert_eq!(
+            shown_all(&game),
+            [Some(true), None, None, Some(true), None, None]
+        );
         assert_eq!(
             questions_all(&game),
-            [None, HINT_QUESTION, RESTART_QUESTION, None, None]
+            [None, HINT_QUESTION, RESTART_QUESTION, None, None, None]
         );
     }
 
     #[test]
-    fn a_perfect_win_shows_nothing() {
+    fn a_perfect_win_offers_only_the_next_board() {
         let game = testing::after(&testing::winning_taps());
         assert_eq!(game.session().status(), Status::Won);
-        assert_eq!(shown_all(&game), [None; 5]);
+        assert_eq!(shown_all(&game), [None, None, None, None, None, Some(true)]);
         assert_eq!(
             questions_all(&game),
-            [None, HINT_QUESTION, RESTART_QUESTION, None, None]
+            [None, HINT_QUESTION, RESTART_QUESTION, None, None, None]
         );
     }
 
@@ -340,7 +355,20 @@ mod tests {
         actions.extend(testing::winning_taps());
         let game = testing::after(&actions);
         assert_eq!(game.session().status(), Status::Won);
-        assert_eq!(shown_all(&game), [None, None, None, None, Some(true)]);
+        assert_eq!(
+            shown_all(&game),
+            [None, None, None, None, Some(true), Some(true)]
+        );
         assert_eq!(question(Control::TryAgain, &game), None);
+    }
+
+    #[test]
+    fn a_win_before_a_locked_tier_offers_no_next_board() {
+        let mut world = testing::table();
+        testing::clear_up_to(&mut world, 15, 1);
+        let game = world.resource::<Game>();
+        assert_eq!(game.session().status(), Status::Won);
+        assert!(game.locked_tier().is_some());
+        assert_eq!(shown_all(game), [None, None, None, None, Some(true), None]);
     }
 }
