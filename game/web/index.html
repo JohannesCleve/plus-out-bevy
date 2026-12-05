@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plus Out</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b1530; overflow: hidden; }
+    #stage { width: 100vw; height: 100vh; }
+    canvas { display: block; outline: none; }
+    #loading {
+      position: fixed; inset: 0; display: grid; place-items: center;
+      color: #f7ecd6; font: 16px system-ui, sans-serif; pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"><canvas id="bevy"></canvas></div>
+  <div id="loading">Loading</div>
+  <script type="module">
+    try {
+      const { default: init } = await import("./plus_out.js");
+      await init();
+    } catch (error) {
+      // winit leaves `main` with an exception on the web. That one is expected.
+      if (!String(error).includes("Using exceptions for control flow")) throw error;
+    } finally {
+      document.getElementById("loading").remove();
+    }
+  </script>
+</body>
+</html>

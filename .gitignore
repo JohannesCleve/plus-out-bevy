@@ -8,3 +8,6 @@ node_modules/
 
 # Throwaway test build from before the real crates existed. None of it is kept.
 prototype/
+
+# Browser build output of the game.
+game/web/dist/
