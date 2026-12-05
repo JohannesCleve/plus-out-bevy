@@ -70,7 +70,7 @@ fn spawn_page(mut commands: Commands) {
             grid_template_columns: RepeatedGridTrack::px(1, WIDTH),
             justify_content: JustifyContent::Center,
             align_content: AlignContent::Center,
-            row_gap: px(14),
+            row_gap: px(12),
             ..default()
         },
     ));

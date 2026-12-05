@@ -31,7 +31,7 @@ pub fn plugin(app: &mut App) {
 fn spawn_note(mut commands: Commands, page: Single<Entity, With<Page>>, fonts: Res<Fonts>) {
     commands.spawn((
         Note,
-        theme::label("", 14.0, theme::DIM, &fonts),
+        theme::label("", theme::SMALL, theme::DIM, &fonts),
         page::area(Area::Status),
         ChildOf(*page),
     ));

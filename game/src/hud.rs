@@ -132,7 +132,10 @@ fn spawn_hud(mut commands: Commands, page: Single<Entity, With<Page>>, fonts: Re
                     ..default()
                 },
                 children![
-                    (Readout::Tier, theme::label("", 13.0, theme::DIM, &fonts)),
+                    (
+                        Readout::Tier,
+                        theme::label("", theme::SMALL, theme::DIM, &fonts)
+                    ),
                     (
                         Readout::Number,
                         theme::label("", 34.0, theme::CREAM, &fonts)
@@ -148,7 +151,7 @@ fn spawn_hud(mut commands: Commands, page: Single<Entity, With<Page>>, fonts: Re
                     ..default()
                 },
                 BackgroundColor(theme::CORAL),
-                children![theme::label("LAST TAP", 13.0, theme::NAVY, &fonts)],
+                children![theme::label("LAST TAP", theme::TAG, theme::NAVY, &fonts)],
             ),
             (
                 Node {
@@ -157,7 +160,7 @@ fn spawn_hud(mut commands: Commands, page: Single<Entity, With<Page>>, fonts: Re
                     ..default()
                 },
                 children![
-                    theme::label("TAPS LEFT", 13.0, theme::DIM, &fonts),
+                    theme::label("TAPS LEFT", theme::SMALL, theme::DIM, &fonts),
                     (
                         Readout::TapsLeft,
                         theme::label("", 34.0, theme::CREAM, &fonts)
@@ -184,7 +187,7 @@ fn spawn_hud(mut commands: Commands, page: Single<Entity, With<Page>>, fonts: Re
             ),
             (
                 Readout::MeterCaption,
-                theme::label("", 13.0, theme::DIM, &fonts)
+                theme::label("", theme::SMALL, theme::DIM, &fonts)
             ),
         ],
     ));

@@ -27,7 +27,7 @@ const AFTER_MISSED: f32 = 0.15;
 
 /// What the other rows of the 780 high page leave for the stars. The row
 /// keeps it while hidden, so the page does not jump on a win.
-const ROW_HEIGHT: f32 = 44.0;
+const ROW_HEIGHT: f32 = 46.0;
 const ROW_STAR: f32 = 20.0;
 const TOTAL_STAR: f32 = 16.0;
 const CELL_STAR: f32 = 8.0;
@@ -169,9 +169,12 @@ fn spawn_stars(
                             ..default()
                         },
                         BackgroundColor(theme::LIME),
-                        children![theme::label("NEW BEST", 11.0, theme::NAVY, &fonts)],
+                        children![theme::label("NEW BEST", theme::TAG, theme::NAVY, &fonts)],
                     ),
-                    (Words::Gate, theme::label("", 13.0, theme::LIME, &fonts)),
+                    (
+                        Words::Gate,
+                        theme::label("", theme::SMALL, theme::LIME, &fonts)
+                    ),
                 ],
             ),
         ],
@@ -216,7 +219,7 @@ fn star_and_caption(place: usize, icon: &StarIcon, fonts: &Fonts) -> impl Bundle
             ),
             (
                 Words::Caption(place),
-                theme::label("", 13.0, theme::CREAM, fonts)
+                theme::label("", theme::SMALL, theme::CREAM, fonts)
             ),
         ],
     )
