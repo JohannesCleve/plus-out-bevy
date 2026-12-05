@@ -1,0 +1,8 @@
+[package]
+name = "plus_out"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+
+[dependencies]
+bevy = { workspace = true, features = ["2d", "ui"] }
