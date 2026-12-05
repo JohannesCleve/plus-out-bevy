@@ -29,6 +29,12 @@ const CARD_STAR: f32 = 40.0;
 /// The width of each star's column on the card, so the three stand evenly
 /// apart whatever their captions say.
 const CARD_COLUMN: f32 = 110.0;
+/// One size for every win, so nothing on the card moves when NEW BEST
+/// comes in. It holds the stars, NEW BEST and the longest line about the
+/// next tier, "LEGEND 99 opens with 15 more stars here". No tier ever
+/// needs more than 15, because the board before it was cleared.
+const CARD_WIDTH: f32 = 384.0;
+const CARD_HEIGHT: f32 = 200.0;
 const TOTAL_STAR: f32 = 16.0;
 const CELL_STAR: f32 = 8.0;
 
@@ -120,7 +126,7 @@ fn grew(old: &str, new: &str) -> bool {
 pub fn plugin(app: &mut App) {
     app.init_resource::<StarIcon>()
         .add_systems(Startup, spawn_stars)
-        .add_systems(Update, (step_reveal, paint_stars).chain())
+        .add_systems(Update, (step_reveal, (paint_stars, paint_new_best)).chain())
         .add_observer(on_tapped)
         .add_observer(star_cell);
 }
@@ -135,11 +141,15 @@ fn spawn_stars(
     commands.spawn((
         Card,
         Node {
+            width: px(CARD_WIDTH),
+            height: px(CARD_HEIGHT),
             flex_direction: FlexDirection::Column,
+            // A card with less to say keeps its words in the middle.
+            justify_content: JustifyContent::Center,
             align_items: AlignItems::Center,
             align_self: AlignSelf::Center,
             row_gap: px(14),
-            padding: UiRect::axes(px(24), px(28)),
+            padding: UiRect::all(px(24)),
             border: UiRect::all(px(2)),
             border_radius: BorderRadius::all(px(24)),
             ..page::area(Area::Board)
@@ -282,8 +292,7 @@ fn paint_stars(
     game: Res<Game>,
     card: Single<(&mut Visibility, Option<&Reveal>), With<Card>>,
     mut stars: Query<(&Star, &mut ImageNode)>,
-    mut capsule: Single<&mut Node, With<NewBest>>,
-    mut texts: Query<(Entity, &Words, &mut Text, &mut TextColor, &mut Node), Without<NewBest>>,
+    mut texts: Query<(Entity, &Words, &mut Text, &mut TextColor, &mut Node)>,
     mut commands: Commands,
 ) {
     let won = game.session().stars();
@@ -303,15 +312,6 @@ fn paint_stars(
         if image.color != color {
             image.color = color;
         }
-    }
-
-    let display = if new_best_shows(&game, reveal) {
-        Display::Flex
-    } else {
-        Display::None
-    };
-    if capsule.display != display {
-        capsule.display = display;
     }
 
     for (entity, kind, mut text, mut ink, mut node) in &mut texts {
@@ -343,6 +343,29 @@ fn paint_stars(
         }
         text.0 = new;
     }
+}
+
+/// Its place is kept from the first star, and it shows with the third, so
+/// the words under it do not move when it comes in.
+fn paint_new_best(
+    game: Res<Game>,
+    reveal: Single<Option<&Reveal>, With<Card>>,
+    capsule: Single<(&mut Node, &mut Visibility), With<NewBest>>,
+) {
+    let (mut node, mut visibility) = capsule.into_inner();
+    let display = if game.new_best() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if node.display != display {
+        node.display = display;
+    }
+    visibility.set_if_neq(if new_best_shows(&game, *reveal) {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    });
 }
 
 /// The stars fill from the left, as a rating does.
@@ -426,6 +449,7 @@ mod tests {
                 display: Display::None,
                 ..default()
             },
+            Visibility::Hidden,
         ));
         world.spawn((Words::Gate, Text::default()));
         world.spawn((Words::Total, Text::default()));
@@ -442,6 +466,9 @@ mod tests {
         world
             .run_system_once(paint_stars)
             .expect("paint_stars runs");
+        world
+            .run_system_once(paint_new_best)
+            .expect("paint_new_best runs");
         (lit_places(world), world.resource::<Heard>().0.clone())
     }
 
@@ -467,6 +494,12 @@ mod tests {
     }
 
     fn capsule_shows(world: &mut World) -> bool {
+        let mut capsule = world.query_filtered::<&Visibility, With<NewBest>>();
+        *capsule.single(world).unwrap() == Visibility::Inherited
+    }
+
+    /// Laid out, seen or not.
+    fn capsule_has_its_place(world: &mut World) -> bool {
         let mut capsule = world.query_filtered::<&Node, With<NewBest>>();
         capsule.single(world).unwrap().display == Display::Flex
     }
@@ -588,6 +621,10 @@ mod tests {
         let mut world = stars_table();
         testing::clear(&mut world, 3);
         frame(&mut world, 0.71);
+        assert!(
+            capsule_has_its_place(&mut world),
+            "kept from the first star, so nothing moves when it shows"
+        );
         frame(&mut world, 0.39);
         assert!(!capsule_shows(&mut world), "not before the third star");
         frame(&mut world, 0.39);
