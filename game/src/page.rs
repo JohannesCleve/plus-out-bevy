@@ -15,6 +15,9 @@ use bevy::window::PrimaryWindow;
 /// The size the page is designed at, in UI pixels. `fit_page` scales it.
 const WIDTH: f32 = 440.0;
 const HEIGHT: f32 = 780.0;
+/// Room kept free on every side of the page, so no button touches the
+/// window's edge.
+const MARGIN: f32 = 20.0;
 
 /// Marks the page root. There is exactly one, alive for the whole run.
 #[derive(Component)]
@@ -75,7 +78,8 @@ fn spawn_page(mut commands: Commands) {
 
 /// Shrinks or grows the whole UI so the designed page fits the window.
 fn fit_page(window: Single<&Window, With<PrimaryWindow>>, mut scale: ResMut<UiScale>) {
-    let fit = (window.width() / WIDTH).min(window.height() / HEIGHT);
+    let fit =
+        (window.width() / (WIDTH + 2.0 * MARGIN)).min(window.height() / (HEIGHT + 2.0 * MARGIN));
     // A minimised window can report a size of zero.
     if fit <= 0.0 {
         return;

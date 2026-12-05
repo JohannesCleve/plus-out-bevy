@@ -27,8 +27,9 @@ const AFTER_MISSED: f32 = 0.15;
 
 /// What the other rows of the 780 high page leave for the stars. The row
 /// keeps it while hidden, so the page does not jump on a win.
-const ROW_HEIGHT: f32 = 30.0;
-const STAR: f32 = 16.0;
+const ROW_HEIGHT: f32 = 44.0;
+const ROW_STAR: f32 = 20.0;
+const TOTAL_STAR: f32 = 16.0;
 const CELL_STAR: f32 = 8.0;
 
 /// The star picture. An image, because the font has no star.
@@ -134,6 +135,7 @@ fn spawn_stars(
             height: px(ROW_HEIGHT),
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
+            row_gap: px(6),
             ..page::area(Area::Stars)
         },
         Visibility::Hidden,
@@ -142,7 +144,7 @@ fn spawn_stars(
             (
                 Node {
                     align_items: AlignItems::Center,
-                    column_gap: px(14),
+                    column_gap: px(18),
                     ..default()
                 },
                 children![
@@ -162,14 +164,14 @@ fn spawn_stars(
                         NewBest,
                         Node {
                             display: Display::None,
-                            padding: UiRect::axes(px(6), px(1)),
-                            border_radius: BorderRadius::all(px(7)),
+                            padding: UiRect::axes(px(8), px(2)),
+                            border_radius: BorderRadius::all(px(9)),
                             ..default()
                         },
                         BackgroundColor(theme::LIME),
-                        children![theme::label("NEW BEST", 9.0, theme::NAVY, &fonts)],
+                        children![theme::label("NEW BEST", 11.0, theme::NAVY, &fonts)],
                     ),
-                    (Words::Gate, theme::label("", 11.0, theme::LIME, &fonts)),
+                    (Words::Gate, theme::label("", 13.0, theme::LIME, &fonts)),
                 ],
             ),
         ],
@@ -185,8 +187,8 @@ fn spawn_stars(
             (
                 ImageNode::new(icon.0.clone()).with_color(theme::LIME),
                 Node {
-                    width: px(STAR),
-                    height: px(STAR),
+                    width: px(TOTAL_STAR),
+                    height: px(TOTAL_STAR),
                     ..default()
                 },
             ),
@@ -199,7 +201,7 @@ fn star_and_caption(place: usize, icon: &StarIcon, fonts: &Fonts) -> impl Bundle
     (
         Node {
             align_items: AlignItems::Center,
-            column_gap: px(4),
+            column_gap: px(5),
             ..default()
         },
         children![
@@ -207,14 +209,14 @@ fn star_and_caption(place: usize, icon: &StarIcon, fonts: &Fonts) -> impl Bundle
                 Star { place },
                 ImageNode::new(icon.0.clone()).with_color(theme::NAVY_LINE),
                 Node {
-                    width: px(STAR),
-                    height: px(STAR),
+                    width: px(ROW_STAR),
+                    height: px(ROW_STAR),
                     ..default()
                 },
             ),
             (
                 Words::Caption(place),
-                theme::label("", 11.0, theme::CREAM, fonts)
+                theme::label("", 13.0, theme::CREAM, fonts)
             ),
         ],
     )

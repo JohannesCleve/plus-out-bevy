@@ -193,7 +193,7 @@ fn spawn_hud(mut commands: Commands, page: Single<Entity, With<Page>>, fonts: Re
         theme::label("", 20.0, theme::DIM, &fonts),
         // A fixed height, so the page does not jump when the line fills or empties.
         Node {
-            min_height: px(44),
+            min_height: px(28),
             ..page::area(Area::Status)
         },
         ChildOf(*page),
