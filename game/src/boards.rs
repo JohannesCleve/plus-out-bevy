@@ -19,9 +19,6 @@ use crate::page::{self, Area, Page};
 use crate::screens::{GoTo, Screen};
 use crate::theme::{self, Fonts};
 
-/// The width of one cell in the grid.
-const CELL: f32 = 72.0;
-
 /// One board in the grid. Public, so another module can add to a cell when
 /// it appears.
 #[derive(Component)]
@@ -96,10 +93,7 @@ pub fn plugin(app: &mut App) {
 /// The way in: a button at the left of the top bar.
 fn spawn_open_button(mut commands: Commands, page: Single<Entity, With<Page>>, fonts: Res<Fonts>) {
     commands.spawn((
-        Node {
-            justify_self: JustifySelf::Start,
-            ..page::area(Area::TopBar)
-        },
+        page::third(Area::TopBar, JustifySelf::Start),
         ChildOf(*page),
         children![(
             GoTo(Screen::Boards),
@@ -120,41 +114,50 @@ fn open(mut commands: Commands, game: Res<Game>, mut shown: ResMut<Shown>, fonts
             flex_direction: FlexDirection::Column,
             justify_content: JustifyContent::Center,
             align_items: AlignItems::Center,
-            row_gap: px(24),
             ..default()
         },
         // Opaque. Through even a faint see-through layer, the bright tiles
         // show behind the cell numbers.
         BackgroundColor(theme::NAVY),
         GlobalZIndex(10),
-        children![
-            (
-                Node {
-                    align_items: AlignItems::Center,
-                    column_gap: px(12),
-                    ..default()
-                },
-                children![
-                    (Turn(-1), buttons::pill("<", Look::Quiet, &fonts)),
-                    (Heading, theme::label("", 16.0, theme::CREAM, &fonts)),
-                    (Turn(1), buttons::pill(">", Look::Quiet, &fonts)),
-                ],
-            ),
-            (
-                Cells,
-                Node {
-                    display: Display::Grid,
-                    grid_template_columns: RepeatedGridTrack::px(5, CELL),
-                    row_gap: px(10),
-                    column_gap: px(10),
-                    ..default()
-                },
-            ),
-            (
-                GoTo(Screen::Playing),
-                buttons::pill("CLOSE", Look::Quiet, &fonts)
-            ),
-        ],
+        // As wide as the game page, so the buttons keep their places.
+        // Every child stretches to that width.
+        children![(
+            Node {
+                width: px(page::WIDTH),
+                flex_direction: FlexDirection::Column,
+                row_gap: px(24),
+                ..default()
+            },
+            children![
+                (
+                    Node {
+                        justify_content: JustifyContent::SpaceBetween,
+                        align_items: AlignItems::Center,
+                        ..default()
+                    },
+                    children![
+                        (Turn(-1), buttons::pill("<", Look::Quiet, &fonts)),
+                        (Heading, theme::label("", 16.0, theme::CREAM, &fonts)),
+                        (Turn(1), buttons::pill(">", Look::Quiet, &fonts)),
+                    ],
+                ),
+                (
+                    Cells,
+                    Node {
+                        display: Display::Grid,
+                        grid_template_columns: RepeatedGridTrack::fr(5, 1.0),
+                        row_gap: px(page::BUTTON_GAP),
+                        column_gap: px(page::BUTTON_GAP),
+                        ..default()
+                    },
+                ),
+                (
+                    GoTo(Screen::Playing),
+                    buttons::pill("CLOSE", Look::Quiet, &fonts)
+                ),
+            ],
+        )],
     ));
 }
 

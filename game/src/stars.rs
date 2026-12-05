@@ -1,6 +1,6 @@
-//! Stars, wherever they show. The row of three after a win with the NEW BEST
-//! capsule and the line about the next tier under it, the total in the top
-//! bar, and the small stars on the boards screen.
+//! Stars, wherever they show. The card of three on the cleared board after
+//! a win, with the NEW BEST capsule and the line about the next tier under
+//! them, the total in the top bar, and the small stars on the boards screen.
 //!
 //! The reveal starts on a winning `Tapped`, so a win loaded from disk shows
 //! its stars at once and plays nothing. A boards cell gets its stars as it
@@ -25,10 +25,10 @@ const FIRST_STAR: f32 = 0.7;
 const AFTER_EARNED: f32 = 0.38;
 const AFTER_MISSED: f32 = 0.15;
 
-/// What the other rows of the 780 high page leave for the stars. The row
-/// keeps it while hidden, so the page does not jump on a win.
-const ROW_HEIGHT: f32 = 46.0;
-const ROW_STAR: f32 = 20.0;
+const CARD_STAR: f32 = 40.0;
+/// The width of each star's column on the card, so the three stand evenly
+/// apart whatever their captions say.
+const CARD_COLUMN: f32 = 110.0;
 const TOTAL_STAR: f32 = 16.0;
 const CELL_STAR: f32 = 8.0;
 
@@ -42,8 +42,10 @@ impl FromWorld for StarIcon {
     }
 }
 
+/// The card over the board. It waits for the first star, so it does not
+/// hide the board's flash.
 #[derive(Component)]
-struct Row;
+struct Card;
 
 #[derive(Component)]
 struct Star {
@@ -129,22 +131,30 @@ fn spawn_stars(
     icon: Res<StarIcon>,
     fonts: Res<Fonts>,
 ) {
+    // In the board's row, so it lies over the board without moving any row.
     commands.spawn((
-        Row,
+        Card,
         Node {
-            height: px(ROW_HEIGHT),
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
-            row_gap: px(6),
-            ..page::area(Area::Stars)
+            align_self: AlignSelf::Center,
+            row_gap: px(14),
+            padding: UiRect::axes(px(24), px(28)),
+            border: UiRect::all(px(2)),
+            border_radius: BorderRadius::all(px(24)),
+            ..page::area(Area::Board)
         },
+        BackgroundColor(theme::NAVY_RAISED),
+        BorderColor::all(theme::NAVY_LINE),
+        // Above the tiles, whichever of the two was spawned first.
+        ZIndex(1),
         Visibility::Hidden,
         ChildOf(*page),
         children![
             (
                 Node {
-                    align_items: AlignItems::Center,
-                    column_gap: px(18),
+                    display: Display::Grid,
+                    grid_template_columns: RepeatedGridTrack::px(3, CARD_COLUMN),
                     ..default()
                 },
                 children![
@@ -154,28 +164,19 @@ fn spawn_stars(
                 ],
             ),
             (
+                NewBest,
                 Node {
-                    align_items: AlignItems::Center,
-                    column_gap: px(8),
+                    display: Display::None,
+                    padding: UiRect::axes(px(10), px(3)),
+                    border_radius: BorderRadius::all(px(11)),
                     ..default()
                 },
-                children![
-                    (
-                        NewBest,
-                        Node {
-                            display: Display::None,
-                            padding: UiRect::axes(px(8), px(2)),
-                            border_radius: BorderRadius::all(px(9)),
-                            ..default()
-                        },
-                        BackgroundColor(theme::LIME),
-                        children![theme::label("NEW BEST", theme::TAG, theme::NAVY, &fonts)],
-                    ),
-                    (
-                        Words::Gate,
-                        theme::label("", theme::SMALL, theme::LIME, &fonts)
-                    ),
-                ],
+                BackgroundColor(theme::LIME),
+                children![theme::label("NEW BEST", theme::TAG, theme::NAVY, &fonts)],
+            ),
+            (
+                Words::Gate,
+                theme::label("", theme::SMALL, theme::LIME, &fonts)
             ),
         ],
     ));
@@ -203,8 +204,9 @@ fn spawn_stars(
 fn star_and_caption(place: usize, icon: &StarIcon, fonts: &Fonts) -> impl Bundle {
     (
         Node {
+            flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
-            column_gap: px(5),
+            row_gap: px(8),
             ..default()
         },
         children![
@@ -212,8 +214,8 @@ fn star_and_caption(place: usize, icon: &StarIcon, fonts: &Fonts) -> impl Bundle
                 Star { place },
                 ImageNode::new(icon.0.clone()).with_color(theme::NAVY_LINE),
                 Node {
-                    width: px(ROW_STAR),
-                    height: px(ROW_STAR),
+                    width: px(CARD_STAR),
+                    height: px(CARD_STAR),
                     ..default()
                 },
             ),
@@ -225,9 +227,9 @@ fn star_and_caption(place: usize, icon: &StarIcon, fonts: &Fonts) -> impl Bundle
     )
 }
 
-fn on_tapped(tapped: On<Tapped>, row: Single<Entity, With<Row>>, mut commands: Commands) {
+fn on_tapped(tapped: On<Tapped>, card: Single<Entity, With<Card>>, mut commands: Commands) {
     if tapped.0.status == Status::Won {
-        commands.entity(*row).insert(Reveal {
+        commands.entity(*card).insert(Reveal {
             timer: Timer::from_seconds(FIRST_STAR, TimerMode::Once),
             shown: 0,
         });
@@ -237,14 +239,14 @@ fn on_tapped(tapped: On<Tapped>, row: Single<Entity, With<Row>>, mut commands: C
 fn step_reveal(
     time: Res<Time>,
     game: Res<Game>,
-    mut rows: Query<(Entity, &mut Reveal)>,
+    mut cards: Query<(Entity, &mut Reveal)>,
     stars: Query<(Entity, &Star)>,
     mut commands: Commands,
 ) {
-    for (row, mut reveal) in &mut rows {
+    for (card, mut reveal) in &mut cards {
         // TRY AGAIN can end the win halfway through.
         let Some(won) = game.session().stars() else {
-            commands.entity(row).remove::<Reveal>();
+            commands.entity(card).remove::<Reveal>();
             continue;
         };
         if !reveal.timer.tick(time.delta()).just_finished() {
@@ -258,6 +260,9 @@ fn step_reveal(
         }
         reveal.shown += 1;
         let place = reveal.shown;
+        if place == 1 {
+            commands.entity(card).insert(Grow::from(0.9));
+        }
         let pause = if earned(place, won) {
             for (star, _) in stars.iter().filter(|(_, star)| star.place == place) {
                 commands.entity(star).insert(Grow::from(0.85));
@@ -275,15 +280,16 @@ fn step_reveal(
 /// Writes only what differs, so an unchanged text is not laid out again.
 fn paint_stars(
     game: Res<Game>,
-    row: Single<(&mut Visibility, Option<&Reveal>), With<Row>>,
+    card: Single<(&mut Visibility, Option<&Reveal>), With<Card>>,
     mut stars: Query<(&Star, &mut ImageNode)>,
     mut capsule: Single<&mut Node, With<NewBest>>,
-    mut texts: Query<(Entity, &Words, &mut Text, &mut TextColor)>,
+    mut texts: Query<(Entity, &Words, &mut Text, &mut TextColor, &mut Node), Without<NewBest>>,
     mut commands: Commands,
 ) {
     let won = game.session().stars();
-    let (mut visibility, reveal) = row.into_inner();
-    visibility.set_if_neq(if won.is_some() {
+    let (mut visibility, reveal) = card.into_inner();
+    let first_star_out = reveal.is_none_or(|reveal| reveal.shown >= 1);
+    visibility.set_if_neq(if won.is_some() && first_star_out {
         Visibility::Inherited
     } else {
         Visibility::Hidden
@@ -308,7 +314,7 @@ fn paint_stars(
         capsule.display = display;
     }
 
-    for (entity, kind, mut text, mut ink) in &mut texts {
+    for (entity, kind, mut text, mut ink, mut node) in &mut texts {
         if let (Words::Caption(place), Some(stars)) = (*kind, won) {
             let color = if earned(place, stars) {
                 theme::CREAM
@@ -318,6 +324,17 @@ fn paint_stars(
             ink.set_if_neq(TextColor(color));
         }
         let new = words(*kind, &game);
+        if *kind == Words::Gate {
+            // Gone, not just empty, so the card keeps no gap for it.
+            let display = if new.is_empty() {
+                Display::None
+            } else {
+                Display::Flex
+            };
+            if node.display != display {
+                node.display = display;
+            }
+        }
         if text.0 == new {
             continue;
         }
@@ -398,7 +415,7 @@ mod tests {
         world.init_resource::<Heard>();
         world.add_observer(hear);
         world.add_observer(on_tapped);
-        world.spawn((Row, Node::default(), Visibility::Hidden));
+        world.spawn((Card, Node::default(), Visibility::Hidden));
         for place in 1..=3 {
             world.spawn((Star { place }, ImageNode::default()));
             world.spawn((Words::Caption(place), Text::default()));
@@ -439,9 +456,9 @@ mod tests {
         places
     }
 
-    fn row_shows(world: &mut World) -> bool {
-        let mut row = world.query_filtered::<&Visibility, With<Row>>();
-        *row.single(world).unwrap() == Visibility::Inherited
+    fn card_shows(world: &mut World) -> bool {
+        let mut card = world.query_filtered::<&Visibility, With<Card>>();
+        *card.single(world).unwrap() == Visibility::Inherited
     }
 
     fn revealing(world: &mut World) -> bool {
@@ -501,8 +518,9 @@ mod tests {
         assert!(revealing(&mut world));
 
         assert_eq!(frame(&mut world, 0.65), (vec![], vec![]));
-        assert!(row_shows(&mut world));
+        assert!(!card_shows(&mut world), "the card waits for the first star");
         assert_eq!(frame(&mut world, 0.06), (vec![1], vec![Cue::Star(1)]));
+        assert!(card_shows(&mut world));
         assert_eq!(grows(&mut world), [1]);
         assert_eq!(frame(&mut world, 0.33), (vec![1], vec![Cue::Star(1)]));
         let two = vec![Cue::Star(1), Cue::Star(2)];
@@ -543,7 +561,7 @@ mod tests {
         world.insert_resource(testing::after(&testing::winning_taps()));
 
         assert_eq!(frame(&mut world, 0.0), (vec![1, 2, 3], vec![]));
-        assert!(row_shows(&mut world));
+        assert!(card_shows(&mut world));
         assert!(!revealing(&mut world));
         finish_reveal(&mut world);
         assert!(world.resource::<Heard>().0.is_empty());
@@ -560,7 +578,7 @@ mod tests {
         testing::send(&mut world, Action::Restart);
         assert_eq!(frame(&mut world, 0.39), (vec![], vec![Cue::Star(1)]));
         assert!(!revealing(&mut world));
-        assert!(!row_shows(&mut world));
+        assert!(!card_shows(&mut world));
         finish_reveal(&mut world);
         assert_eq!(world.resource::<Heard>().0, [Cue::Star(1)]);
     }

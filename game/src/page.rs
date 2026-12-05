@@ -7,17 +7,24 @@
 //! with `page: Single<Entity, With<Page>>`. The page never lists its
 //! children, so a new row's content arrives without editing this file.
 //!
-//! Hides: the grid tracks, the design size and the window-fit maths.
+//! Hides: the grid tracks, the design size, the button widths and the
+//! window-fit maths.
 
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
 /// The size the page is designed at, in UI pixels. `fit_page` scales it.
-const WIDTH: f32 = 440.0;
-const HEIGHT: f32 = 780.0;
+/// As wide as the board, so every row lines up with the board's edges.
+pub const WIDTH: f32 = 444.0;
+const HEIGHT: f32 = 730.0;
 /// Room kept free on every side of the page, so no button touches the
 /// window's edge.
 const MARGIN: f32 = 20.0;
+
+/// The space between two buttons side by side.
+pub const BUTTON_GAP: f32 = 12.0;
+/// The width of one of three buttons side by side across the page.
+pub const THIRD: f32 = (WIDTH - 2.0 * BUTTON_GAP) / 3.0;
 
 /// Marks the page root. There is exactly one, alive for the whole run.
 #[derive(Component)]
@@ -34,7 +41,6 @@ pub enum Area {
     Meter,
     Board,
     Status,
-    Stars,
     Controls,
 }
 
@@ -50,6 +56,18 @@ pub fn area(area: Area) -> Node {
         grid_column: GridPlacement::start(1),
         justify_self: JustifySelf::Center,
         ..default()
+    }
+}
+
+/// A slot one third of the page wide, at one `side` of its row. The node
+/// put in it fills it, so a button there lines up with the buttons under
+/// the board.
+pub fn third(area: Area, side: JustifySelf) -> Node {
+    Node {
+        display: Display::Grid,
+        grid_template_columns: RepeatedGridTrack::px(1, THIRD),
+        justify_self: side,
+        ..self::area(area)
     }
 }
 
@@ -70,7 +88,7 @@ fn spawn_page(mut commands: Commands) {
             grid_template_columns: RepeatedGridTrack::px(1, WIDTH),
             justify_content: JustifyContent::Center,
             align_content: AlignContent::Center,
-            row_gap: px(12),
+            row_gap: px(14),
             ..default()
         },
     ));

@@ -111,7 +111,13 @@ pub fn plugin(app: &mut App) {
 fn spawn_controls(mut commands: Commands, page: Single<Entity, With<Page>>, fonts: Res<Fonts>) {
     commands.spawn((
         Node {
-            column_gap: px(10),
+            display: Display::Grid,
+            width: percent(100),
+            // One equal column per button that shows. A hidden button
+            // takes no column, so two buttons share the row in halves.
+            grid_auto_flow: GridAutoFlow::Column,
+            grid_auto_columns: vec![GridTrack::fr(1.0)],
+            column_gap: px(page::BUTTON_GAP),
             ..page::area(Area::Controls)
         },
         ChildOf(*page),
@@ -128,7 +134,7 @@ fn spawn_controls(mut commands: Commands, page: Single<Entity, With<Page>>, font
             ),
             (
                 Control::TryAgain,
-                buttons::pill("TRY AGAIN", Look::Primary, &fonts)
+                buttons::pill("TRY AGAIN", Look::Quiet, &fonts)
             ),
             (
                 Control::Next,
@@ -204,7 +210,9 @@ fn press(control: Control, game: &Game, fonts: &Fonts, commands: &mut Commands) 
                 theme::label(words, 18.0, theme::CREAM, fonts),
                 (
                     Node {
-                        column_gap: px(10),
+                        display: Display::Grid,
+                        grid_template_columns: RepeatedGridTrack::px(2, page::THIRD),
+                        column_gap: px(page::BUTTON_GAP),
                         ..default()
                     },
                     children![

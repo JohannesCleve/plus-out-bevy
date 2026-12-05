@@ -358,10 +358,7 @@ fn spawn_switch(
     fonts: Res<Fonts>,
 ) {
     commands.spawn((
-        Node {
-            justify_self: JustifySelf::End,
-            ..page::area(Area::TopBar)
-        },
+        page::third(Area::TopBar, JustifySelf::End),
         ChildOf(*page),
         // Quiet in both states. A lime pill means the next thing to do.
         children![(Switch, buttons::pill(label(&sound), Look::Quiet, &fonts))],
