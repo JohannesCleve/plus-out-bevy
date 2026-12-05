@@ -6,6 +6,7 @@ The chapters of the tutorial series, written as Markdown first. They move to the
 
 - `01-set-up.md` is chapter 1. Each chapter is one file, numbered.
 - `steps/01-set-up/` is the reader's project as it stands at the end of chapter 1. Every step folder is a complete workspace that builds and passes its tests on its own.
+- `glossary.yml` lists every term the series explains, with the chapter that explains it. Terms for chapters not written yet are in it too, so no chapter forgets one.
 - `images/` holds the pictures. `pip-<mood>.svg` are Pip's eight moods. `01-*` belong to chapter 1.
 
 ## How to test a chapter
@@ -24,4 +25,8 @@ These keep the move to Astro mechanical.
 - **Pip speaks in a blockquote that starts with his picture.** The file name of the picture is his mood, for example `![Pip, curious](images/pip-curious.svg)`. The rest of the chapter is Pip's voice too. The blockquotes are his asides, jokes and reactions.
 - **The reader's own questions are `###` headings** phrased as questions, such as "Why not start with Bevy?". The text under them answers in a few sentences.
 - **Answers to small puzzles sit in `<details>`**, so the reader can think first.
+- **A new term is bold where it's explained**, and it gets only as much explanation as the code in front of the reader needs. Every such term has an entry in `glossary.yml` under that chapter. The site checks that the chapter writes the term in bold, and builds its glossary page from the file.
+- **Optional depth sits in `<details class="deeper">`**, with a summary that starts "Go deeper:". The chapter must make sense to a reader who never opens one.
+- **When the game's code is an example of a general idea, name the idea once**, such as row-major order. It gives the reader a word to search for and a pattern to reuse in their own games.
+- **Each chapter ends with "Make it yours"** before the recap: one or two small challenges, with the answers in `<details>`. Later chapters must work with or without them.
 - **Every command and every output is real.** Outputs were captured with Rust 1.100.1. A `text` code block shows output, and a `bash` block shows what to type.

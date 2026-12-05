@@ -173,7 +173,16 @@ edition = "2024"
 [dependencies]
 ```
 
-`edition = "2024"` says which edition of the Rust language the crate is written in. Editions let Rust improve without breaking older code. `[dependencies]` is where a crate lists the libraries it uses. Ours uses none yet.
+`edition = "2024"` says which **edition** of the Rust language the crate is written in. Editions let Rust improve without breaking older code. `[dependencies]` is where a crate lists the libraries it uses. Ours uses none yet.
+
+<details class="deeper">
+<summary>Go deeper: where do libraries come from?</summary>
+
+Most Rust libraries live on [crates.io](https://crates.io), Rust's public registry. To use one, you write its name and a version under `[dependencies]`, and `cargo` downloads it the next time it builds. Bevy arrives this way in chapter 5.
+
+A version like `"0.20.1"` doesn't mean exactly 0.20.1. It means that version or any newer one that's meant to be compatible with it, so `cargo` may pick 0.20.2. The version it picked goes into `Cargo.lock`, and later builds keep using it until you run `cargo update`. That's why two people with the same `Cargo.lock` build exactly the same thing.
+
+</details>
 
 `core/src/lib.rs` is the root of the crate. Everything in the crate starts from this file.
 
@@ -225,17 +234,27 @@ mod tests {
 }
 ```
 
-Piece by piece:
+The first three lines are a small function called `add`, and `add(2, 2)` gives 4. Functions get a proper look in chapter 2, when you write one of your own. Today the part that matters is the test under it, because you'll write tests like it in every chapter:
 
-- `fn add(left: u64, right: u64) -> u64` declares a function called `add`. Each parameter gets a name and a type. `u64` is a whole number from 0 up to about 18 quintillion. The type after `->` is what the function returns.
-- `pub` makes `add` visible to code outside the crate. Without it, only code inside the crate could call it.
-- The body is `left + right` with no semicolon. In Rust, the last expression of a function, written without a semicolon, is the value it returns.
 - `mod tests { ... }` makes a **module**, a named group of code inside the crate.
-- `#[cfg(test)]` is an attribute. It tells the compiler to build the next item only for `cargo test`, so the tests never end up in the game itself.
+- `#[cfg(test)]` is an **attribute**, a note to the compiler about the item after it. This one says to build the `tests` module only for `cargo test`, so the tests never end up in the game itself.
 - `use super::*;` brings everything from the module around `tests` into it. That's how the test can call `add`.
-- `#[test]` marks a function as a test for `cargo test` to run.
-- `let result = add(2, 2);` stores the answer in a variable called `result`.
+- `#[test]` is another attribute. It marks `it_works` as a test for `cargo test` to run.
+- The test calls `add(2, 2)` and keeps the answer in `result`.
 - `assert_eq!(result, 4);` checks that the two values are equal. If they aren't, the test fails and prints both values. The `!` means `assert_eq!` is a **macro**, a piece of code that writes code. You'll meet a few more.
+
+<details class="deeper">
+<summary>Go deeper: why is <code>assert_eq!</code> a macro?</summary>
+
+A Rust function takes a fixed number of arguments, and each argument has one type. `assert_eq!` needs more freedom than that. It compares two values of any type that can be compared and printed, and it takes an optional message after them:
+
+```rust
+assert_eq!(result, 4, "add(2, 2) should be 4");
+```
+
+A macro can do that because the compiler expands it before it checks any types. Your line turns into ordinary code that compares the two values and, when they differ, stops the test with a message that shows both.
+
+</details>
 
 ## Give the board its shape
 
@@ -249,11 +268,11 @@ pub const CELL_COUNT: usize = SIZE * SIZE;
 pub const MODULUS: u8 = 4;
 ```
 
-`const` declares a **constant**, a value that's fixed when the code compiles and never changes. Rust writes constant names in capitals, and every constant states its type.
+`const` declares a **constant**, a value that's fixed when the code compiles and never changes. Rust writes constant names in capitals, and every constant states its type. `pub` makes each constant visible outside the `board` module. Without it, only the code in `board.rs` could use them.
 
 - `SIZE` is the width of the board, and its height, in cells.
 - `CELL_COUNT` is the number of cells. The compiler works out `SIZE * SIZE` for us, so nobody types 25 by hand, and nobody forgets to update it.
-- `MODULUS` is where values wrap. `%` is Rust's remainder operator, so `(3 + 1) % 4` is 0 and `(2 + 1) % 4` is 3. Adding 1 and then taking the remainder by 4 is exactly the game's wrap-around.
+- `MODULUS` is where values wrap. `%` is Rust's remainder operator, so `(3 + 1) % 4` is 0 and `(2 + 1) % 4` is 3. Adding 1 and then taking the remainder by 4 is exactly the game's wrap-around. Counting that wraps like this is called **modular arithmetic**. A clock does it too. Three hours after 11 o'clock, it's 2 o'clock.
 
 ### Why two different number types?
 
@@ -267,7 +286,7 @@ Row by row, from the top left, starting at 0:
 
 ![The 25 cells numbered 0 to 24, left to right and top to bottom. Cell 13 is highlighted. It sits in row 2, column 3, and 2 times 5 plus 3 is 13.](images/01-cell-index.svg)
 
-Every chapter uses this numbering. A cell's index is `row * SIZE + column`. Going the other way, `index / SIZE` gives the row and `index % SIZE` gives the column, because dividing two whole numbers in Rust drops the remainder. Cell 13 sits in row `13 / 5`, which is 2, and column `13 % 5`, which is 3.
+Every chapter uses this numbering. Keeping a grid in one list, row after row, is called **row-major order**. It's the usual way to store a grid, so you'll meet it again in your own grid games. A cell's index is `row * SIZE + column`. Going the other way, `index / SIZE` gives the row and `index % SIZE` gives the column, because dividing two whole numbers in Rust drops the remainder. Cell 13 sits in row `13 / 5`, which is 2, and column `13 % 5`, which is 3.
 
 Now point the crate at the new file. Replace everything in `core/src/lib.rs` with this:
 
@@ -371,6 +390,45 @@ The `target` folder holds everything `cargo` builds, and `cargo` can build it ag
 git add .
 git commit -m "Set up the workspace and the rules crate"
 ```
+
+## Make it yours
+
+Two small challenges to try on your own. Chapter 2 works the same with or without them.
+
+1. **Predict a failure.** Change `SIZE` to 6. Before you run `cargo test`, guess which test fails and what `left` and `right` will say. Then run it, and change `SIZE` back to 5.
+2. **Write a test of your own.** Add a test to `board.rs` that checks the cell numbering. Cell 13 sits in row 2, column 3, and row 2, column 3 is cell 13.
+
+<details>
+<summary>Show the answers</summary>
+
+1. `the_board_has_25_cells` fails, because `CELL_COUNT` is now `6 * 6`:
+
+   ```text
+   test board::tests::the_board_has_25_cells ... FAILED
+
+   ...
+
+   assertion `left == right` failed
+     left: 36
+    right: 25
+   ```
+
+   The wrap-around test still passes. It never uses `SIZE`, so the size of the board doesn't matter to it.
+
+2. Here's one way to write it:
+
+   ```rust
+   #[test]
+   fn cell_13_is_in_row_2_column_3() {
+       assert_eq!(13 / SIZE, 2);
+       assert_eq!(13 % SIZE, 3);
+       assert_eq!(2 * SIZE + 3, 13);
+   }
+   ```
+
+   A test can check more than one thing. It passes only when every `assert_eq!` in it holds.
+
+</details>
 
 ## Recap
 

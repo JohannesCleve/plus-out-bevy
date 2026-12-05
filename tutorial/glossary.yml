@@ -1,0 +1,65 @@
+# Every term the series explains, with the chapter that explains it.
+# The site builds its glossary page from this file. A term listed under a
+# chapter that exists must be written in bold in that chapter. Terms planned
+# for a chapter that isn't written yet stay off the page until it is.
+#
+# kind is rust, bevy or cs (an idea from computer science).
+# In means, `backticks` mark code.
+
+attribute:
+  chapter: 1
+  kind: rust
+  means: "A note to the compiler about the item after it, such as `#[test]`, which marks a function as a test."
+
+constant:
+  chapter: 1
+  kind: rust
+  means: "A named value that's fixed when the code compiles, declared with `const`. Its name is written in capitals."
+
+crate:
+  chapter: 1
+  kind: rust
+  means: "One library or one program, and the unit `cargo` builds."
+
+edition:
+  chapter: 1
+  kind: rust
+  means: "The version of the Rust language a crate is written in, set in its `Cargo.toml`. Editions let Rust improve without breaking older code."
+
+macro:
+  chapter: 1
+  kind: rust
+  means: "Code that writes code, called with a `!`, like `assert_eq!`. A macro can do things a function can't, such as take a varying number of arguments."
+
+modular arithmetic:
+  chapter: 1
+  kind: cs
+  means: "Counting that wraps around after a fixed number, like the hours on a clock. Plus Out counts modulo 4, so 3 + 1 is 0."
+
+module:
+  chapter: 1
+  kind: rust
+  means: "A named group of code inside a crate, made with `mod`. It can be a block inside a file or a file of its own."
+
+row-major order:
+  chapter: 1
+  kind: cs
+  means: "Keeping a grid in one list, row after row. On a board `SIZE` cells wide, the cell in row `r` and column `c` has index `r * SIZE + c`."
+
+workspace:
+  chapter: 1
+  kind: rust
+  means: "A group of crates that belong together. They share one `target` folder and one `Cargo.lock`."
+
+# Chapter 2 owes these. Chapter 1 shows a function and a variable but leaves
+# them for chapter 2, where the reader writes their own.
+
+function:
+  chapter: 2
+  kind: rust
+  means: "A named piece of code, declared with `fn`, that takes arguments and can give back a value. Its last expression, written without a semicolon, is the value it returns."
+
+variable:
+  chapter: 2
+  kind: rust
+  means: "A name for a value, made with `let`. It can't change unless it's made with `let mut`."
