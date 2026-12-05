@@ -9,7 +9,6 @@ rust: 1.100.1
 bevy: 0.20.1
 checked: 2026-12-05
 step: steps/02-the-board
-next: The puzzles
 ---
 
 # 2. The board

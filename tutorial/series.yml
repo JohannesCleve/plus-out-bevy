@@ -3,3 +3,47 @@ title: Plus Out in Bevy
 summary: Build a puzzle game in Rust with the Bevy engine, from an empty folder to a game that runs in your browser.
 # Lowercase names of the languages and crates the series teaches.
 tags: [rust, bevy]
+# The finished game, ready to play in a browser.
+play: https://pocketstarlabs.com/plus-out/play/
+
+# The chapters not written yet, in order. They follow the last written
+# chapter, and the site lists them as coming soon. To write one, move its
+# title, part and description into the new chapter's front matter and delete
+# its entry here.
+coming:
+  - title: The puzzles
+    part: Rust and the rules
+    description: Make puzzles from a seed, with a small random number generator, a solver that finds the fewest taps that clear a board, and a tap allowance for each puzzle.
+  - title: A playing session
+    part: Rust and the rules
+    description: Play one puzzle by the rules, with taps left, undo, hints, a win or a loss, and the stars a clear earns.
+  - title: A window
+    part: Bevy draws the game
+    description: Add Bevy to the project and open the game's window.
+  - title: Draw the board
+    part: Bevy draws the game
+    description: Draw the 25 tiles from the rules crate, with Bevy's UI nodes, a font and the game's colours.
+  - title: Tap a tile
+    part: Bevy draws the game
+    description: Turn a mouse click into a tap, and outline the cells a tap will change.
+  - title: Show the state
+    part: Bevy draws the game
+    description: Show the taps left, a tap meter and a status line that change after every tap.
+  - title: Buttons and screens
+    part: Bevy draws the game
+    description: Add undo, hint and restart with buttons and keys, then a banner for a win and a screen with every board.
+  - title: Animation
+    part: Polish
+    description: Animate taps, new boards, the hint and the banner.
+  - title: Sound
+    part: Polish
+    description: Play a sound for every tap, new board and new tier, made by the game itself.
+  - title: The backdrop shader
+    part: Polish
+    description: Write a shader that draws a slowly drifting field of light behind the board.
+  - title: Stars and saving
+    part: Save and share
+    description: Show the stars each clear earns, and save the game so it's waiting the next time you play.
+  - title: In the browser
+    part: Save and share
+    description: Build the game for the web and put it on a page anyone can open.

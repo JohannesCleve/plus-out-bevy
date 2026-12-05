@@ -9,7 +9,6 @@ rust: 1.100.1
 bevy: 0.20.1
 checked: 2026-12-05
 step: steps/01-set-up
-next: The board
 ---
 
 # 1. Set up
