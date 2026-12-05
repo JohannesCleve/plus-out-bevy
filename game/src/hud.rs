@@ -1,5 +1,6 @@
-//! The readouts around the board: which board, taps left, the tap meter and
-//! the status line ("OUT OF TAPS", "BOARD CLEARED"). All painted from `Game`.
+//! The readouts around the board: the panel above it (which board, par,
+//! taps left and the tap meter) and the status line under it ("OUT OF TAPS",
+//! "BOARD CLEARED"). All painted from `Game`.
 //!
 //! Win and fail are not screens. The status line reads
 //! `game.session().status()`, which the rules crate keeps.
@@ -23,14 +24,13 @@ enum Readout {
     Tier,
     /// The board number.
     Number,
+    Par,
+    /// "TAPS LEFT", or "LAST TAP" while one is left.
+    TapsLabel,
     TapsLeft,
-    /// "PAR 7", "PAR 7 · HINT USED", with "+2 SPARE" when there is slack.
-    MeterCaption,
+    /// Beside the meter: "+2 SPARE", "HINT USED", both or neither.
+    Note,
 }
-
-/// The "LAST TAP" capsule. Shown while playing with one tap left.
-#[derive(Component)]
-struct LastTap;
 
 /// Parent of the pips. Its children are rebuilt on every change.
 #[derive(Component)]
@@ -72,24 +72,40 @@ fn pips(session: &Session) -> Vec<Pip> {
     pips
 }
 
+fn last_tap(session: &Session) -> bool {
+    session.status() == Status::Playing && session.remaining() == 1
+}
+
 /// What the readout says for this session.
 fn readout(readout: Readout, session: &Session) -> String {
     let puzzle = session.puzzle();
     match readout {
         Readout::Tier => format!("BOARD · {}", Tier::for_board(puzzle.number).name()),
         Readout::Number => puzzle.number.to_string(),
+        Readout::Par => puzzle.par().to_string(),
+        Readout::TapsLabel if last_tap(session) => "LAST TAP".to_string(),
+        Readout::TapsLabel => "TAPS LEFT".to_string(),
         Readout::TapsLeft => session.remaining().to_string(),
-        Readout::MeterCaption => {
-            let mut caption = format!("PAR {}", puzzle.par());
-            if session.hints_used() > 0 {
-                caption.push_str(" · HINT USED");
-            }
+        Readout::Note => {
+            let mut notes = Vec::new();
             let spare = puzzle.allowance - puzzle.par();
             if spare > 0 {
-                caption.push_str(&format!("   +{spare} SPARE"));
+                notes.push(format!("+{spare} SPARE"));
             }
-            caption
+            if session.hints_used() > 0 {
+                notes.push("HINT USED".to_string());
+            }
+            notes.join(" · ")
         }
+    }
+}
+
+/// The colour of the readout. The taps cell turns coral for the last tap.
+fn ink(readout: Readout, session: &Session) -> Color {
+    match readout {
+        Readout::TapsLabel | Readout::TapsLeft if last_tap(session) => theme::CORAL,
+        Readout::Tier | Readout::TapsLabel | Readout::Note => theme::DIM,
+        Readout::Number | Readout::Par | Readout::TapsLeft => theme::CREAM,
     }
 }
 
@@ -117,77 +133,75 @@ pub fn plugin(app: &mut App) {
 }
 
 fn spawn_hud(mut commands: Commands, page: Single<Entity, With<Page>>, fonts: Res<Fonts>) {
+    // One panel, styled like the board under it. Its three cells are the
+    // thirds of the page, so each fact sits under a button of the top bar.
     commands.spawn((
         Node {
             width: percent(100),
-            justify_content: JustifyContent::SpaceBetween,
-            align_items: AlignItems::Center,
-            ..page::area(Area::Stats)
-        },
-        ChildOf(*page),
-        children![
-            (
-                Node {
-                    flex_direction: FlexDirection::Column,
-                    ..default()
-                },
-                children![
-                    (
-                        Readout::Tier,
-                        theme::label("", theme::SMALL, theme::DIM, &fonts)
-                    ),
-                    (
-                        Readout::Number,
-                        theme::label("", 34.0, theme::CREAM, &fonts)
-                    ),
-                ],
-            ),
-            (
-                LastTap,
-                Node {
-                    display: Display::None,
-                    padding: UiRect::axes(px(12), px(6)),
-                    border_radius: BorderRadius::all(px(14)),
-                    ..default()
-                },
-                BackgroundColor(theme::CORAL),
-                children![theme::label("LAST TAP", theme::TAG, theme::NAVY, &fonts)],
-            ),
-            (
-                Node {
-                    flex_direction: FlexDirection::Column,
-                    align_items: AlignItems::End,
-                    ..default()
-                },
-                children![
-                    theme::label("TAPS LEFT", theme::SMALL, theme::DIM, &fonts),
-                    (
-                        Readout::TapsLeft,
-                        theme::label("", 34.0, theme::CREAM, &fonts)
-                    ),
-                ],
-            ),
-        ],
-    ));
-    commands.spawn((
-        Node {
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
-            row_gap: px(6),
-            ..page::area(Area::Meter)
+            row_gap: px(12),
+            padding: UiRect::vertical(px(14)),
+            border_radius: BorderRadius::all(px(24)),
+            ..page::area(Area::Stats)
         },
+        BackgroundColor(theme::NAVY_RAISED),
         ChildOf(*page),
         children![
             (
-                Meter,
                 Node {
-                    column_gap: px(5),
+                    display: Display::Grid,
+                    grid_template_columns: RepeatedGridTrack::px(3, page::THIRD),
+                    column_gap: px(page::BUTTON_GAP),
                     ..default()
                 },
+                children![
+                    stat(
+                        (
+                            Readout::Tier,
+                            theme::label("", theme::SMALL, theme::DIM, &fonts),
+                            // The longest, BOARD · LEGEND 10, is a few pixels
+                            // wider than a third. It spills into the gap
+                            // instead of breaking onto a second line.
+                            TextLayout::no_wrap(),
+                        ),
+                        (Readout::Number, value(&fonts)),
+                    ),
+                    stat(
+                        theme::label("PAR", theme::SMALL, theme::DIM, &fonts),
+                        (Readout::Par, value(&fonts)),
+                    ),
+                    stat(
+                        (
+                            Readout::TapsLabel,
+                            theme::label("", theme::SMALL, theme::DIM, &fonts)
+                        ),
+                        (Readout::TapsLeft, value(&fonts)),
+                    ),
+                ],
             ),
             (
-                Readout::MeterCaption,
-                theme::label("", theme::SMALL, theme::DIM, &fonts)
+                Node {
+                    align_items: AlignItems::Center,
+                    column_gap: px(12),
+                    // One line of note, so the strip keeps its height
+                    // when the note is gone.
+                    min_height: px(20),
+                    ..default()
+                },
+                children![
+                    (
+                        Meter,
+                        Node {
+                            column_gap: px(5),
+                            ..default()
+                        },
+                    ),
+                    (
+                        Readout::Note,
+                        theme::label("", theme::SMALL, theme::DIM, &fonts)
+                    ),
+                ],
             ),
         ],
     ));
@@ -203,17 +217,40 @@ fn spawn_hud(mut commands: Commands, page: Single<Entity, With<Page>>, fonts: Re
     ));
 }
 
+/// One cell of the panel: a small label over a large value.
+fn stat(label: impl Bundle, value: impl Bundle) -> impl Bundle {
+    (
+        Node {
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::Center,
+            ..default()
+        },
+        children![label, value],
+    )
+}
+
+fn value(fonts: &Fonts) -> impl Bundle {
+    theme::label("", 34.0, theme::CREAM, fonts)
+}
+
 fn paint_readouts(
     game: Res<Game>,
-    mut texts: Query<(&Readout, &mut Text)>,
-    mut last_tap: Single<&mut Node, With<LastTap>>,
+    mut texts: Query<(&Readout, &mut Text, &mut TextColor, &mut Node)>,
 ) {
     let session = game.session();
-    for (kind, mut text) in &mut texts {
+    for (kind, mut text, mut color, mut node) in &mut texts {
         text.0 = readout(*kind, session);
+        color.0 = ink(*kind, session);
+        if let Readout::Note = kind {
+            // Gone, not just empty, so the gap beside it goes too and the
+            // pips stay centred.
+            node.display = if text.0.is_empty() {
+                Display::None
+            } else {
+                Display::Flex
+            };
+        }
     }
-    let last = session.status() == Status::Playing && session.remaining() == 1;
-    last_tap.display = if last { Display::Flex } else { Display::None };
 }
 
 /// Rebuilding at most `MAX_PIPS` small nodes per change keeps this free of bookkeeping.
@@ -279,6 +316,43 @@ mod tests {
         assert_eq!(pips[0], Pip::Spent);
         assert_eq!(pips[1], Pip::Par);
         assert_eq!(pips.iter().filter(|&&pip| pip == Pip::Par).count(), par - 1);
+    }
+
+    #[test]
+    fn the_note_names_spare_taps_and_a_used_hint() {
+        assert_eq!(readout(Readout::Note, &board_one()), "", "board 1 is exact");
+
+        let mut session = Session::new(Puzzle::generate(30, 0));
+        let spare = session.puzzle().allowance - session.puzzle().par();
+        assert_eq!(readout(Readout::Note, &session), format!("+{spare} SPARE"));
+        session.request_hint();
+        assert_eq!(
+            readout(Readout::Note, &session),
+            format!("+{spare} SPARE · HINT USED")
+        );
+    }
+
+    #[test]
+    fn the_taps_cell_turns_coral_for_the_last_tap() {
+        let mut session = board_one();
+        assert_eq!(readout(Readout::TapsLabel, &session), "TAPS LEFT");
+        assert_eq!(ink(Readout::TapsLeft, &session), theme::CREAM);
+
+        let solution = session.puzzle().solution.clone();
+        for &tap in &solution[..solution.len() - 1] {
+            session.tap(tap);
+        }
+        assert_eq!(session.remaining(), 1);
+        assert_eq!(readout(Readout::TapsLabel, &session), "LAST TAP");
+        assert_eq!(ink(Readout::TapsLabel, &session), theme::CORAL);
+        assert_eq!(ink(Readout::TapsLeft, &session), theme::CORAL);
+
+        session.tap(*solution.last().unwrap());
+        assert_eq!(
+            readout(Readout::TapsLabel, &session),
+            "TAPS LEFT",
+            "a cleared board has no last tap"
+        );
     }
 
     #[test]

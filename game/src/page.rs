@@ -16,7 +16,7 @@ use bevy::window::PrimaryWindow;
 /// The size the page is designed at, in UI pixels. `fit_page` scales it.
 /// As wide as the board, so every row lines up with the board's edges.
 pub const WIDTH: f32 = 444.0;
-const HEIGHT: f32 = 730.0;
+const HEIGHT: f32 = 740.0;
 /// Room kept free on every side of the page, so no button touches the
 /// window's edge.
 const MARGIN: f32 = 20.0;
@@ -38,7 +38,6 @@ pub struct Page;
 pub enum Area {
     TopBar,
     Stats,
-    Meter,
     Board,
     Status,
     Controls,

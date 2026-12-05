@@ -190,24 +190,33 @@ fn spawn_stars(
             ),
         ],
     ));
+    // The middle third of the top bar, between BOARDS and SOUND. Filled and
+    // with no outline, so it reads as a count, not a button. It stretches to
+    // the buttons' height.
     commands.spawn((
-        Node {
-            align_items: AlignItems::Center,
-            column_gap: px(5),
-            ..page::area(Area::TopBar)
-        },
+        page::third(Area::TopBar, JustifySelf::Center),
         ChildOf(*page),
-        children![
-            (
-                ImageNode::new(icon.0.clone()).with_color(theme::LIME),
-                Node {
-                    width: px(TOTAL_STAR),
-                    height: px(TOTAL_STAR),
-                    ..default()
-                },
-            ),
-            (Words::Total, theme::label("", 18.0, theme::LIME, &fonts)),
-        ],
+        children![(
+            Node {
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                column_gap: px(6),
+                border_radius: BorderRadius::all(px(22)),
+                ..default()
+            },
+            BackgroundColor(theme::NAVY_RAISED),
+            children![
+                (
+                    ImageNode::new(icon.0.clone()).with_color(theme::LIME),
+                    Node {
+                        width: px(TOTAL_STAR),
+                        height: px(TOTAL_STAR),
+                        ..default()
+                    },
+                ),
+                (Words::Total, theme::label("", 18.0, theme::LIME, &fonts)),
+            ],
+        )],
     ));
 }
 
