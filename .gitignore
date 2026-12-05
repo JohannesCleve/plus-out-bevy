@@ -1,0 +1,10 @@
+target/
+.tools/
+node_modules/
+.DS_Store
+
+# Local editor and agent settings hold machine paths.
+.claude/
+
+# Throwaway test build from before the real crates existed. None of it is kept.
+prototype/
