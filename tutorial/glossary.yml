@@ -141,3 +141,38 @@ slice:
   chapter: 3
   kind: rust
   means: "A borrowed run of items that sit side by side in an array or a vector, such as `&mut [usize]`. A function that takes a slice works on both."
+
+enum:
+  chapter: 4
+  kind: rust
+  means: "A type whose value is always one item from a fixed list, such as `Status`, which is `Playing`, `Won` or `Failed`."
+
+generic:
+  chapter: 4
+  kind: rust
+  means: "Written once for any type. In `Option<T>`, `T` stands for a type that's filled in where the `Option` is used, as in `Option<Hint>`."
+
+invariant:
+  chapter: 4
+  kind: cs
+  means: "A promise about a value that must stay true whatever happens, such as a session's board always matching its taps. Private fields help keep one."
+
+match:
+  chapter: 4
+  kind: rust
+  means: "Compares a value with a list of patterns, from the top, and runs the first arm that fits. Its arms must cover every possible value."
+
+ownership:
+  chapter: 4
+  kind: rust
+  means: "Rust's rule that every value has exactly one owner at a time. When the owner goes away, so does the value. Passing a value without `&` moves it to a new owner."
+
+pattern:
+  chapter: 4
+  kind: rust
+  means: "The shape a value should have, such as `Some(last)`, used by `match`, `let ... else` and `while let`. It also names the parts it finds inside."
+
+variant:
+  chapter: 4
+  kind: rust
+  means: "One item in an enum's list, such as `Status::Won`. A variant can hold values, as `Hint::Tap(12)` holds a cell."
