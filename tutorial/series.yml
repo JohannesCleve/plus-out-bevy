@@ -11,9 +11,6 @@ play: https://pocketstarlabs.com/plus-out/play/
 # title, part and description into the new chapter's front matter and delete
 # its entry here.
 coming:
-  - title: Show the state
-    part: Bevy draws the game
-    description: Show the taps left, a tap meter and a status line that change after every tap.
   - title: Buttons and screens
     part: Bevy draws the game
     description: Add undo, hint and restart with buttons and keys, then a banner for a win and a screen with every board.

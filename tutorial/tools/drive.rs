@@ -1,7 +1,7 @@
 //! For the replays. A replay copies this into the reader's game for one run.
-//! It makes the window 560 by 560 points, and moves and clicks a virtual mouse
-//! as the DRIVE script says. It saves screenshots into the folder SHOT_DIR.
-//! Never part of a step folder.
+//! It makes the window 560 by 560 points, or the size in WINDOW, such as
+//! `560x680`. It moves and clicks a virtual mouse as the DRIVE script says,
+//! and saves screenshots into the folder SHOT_DIR. Never part of a step folder.
 //!
 //! DRIVE is a list of steps separated by commas. Each step is a time in
 //! seconds and an action: `1.5 move 280 280`, `2 press`, `2.2 release`,
@@ -21,7 +21,12 @@ pub fn plugin(app: &mut App) {
 }
 
 fn size_window(mut window: Single<(&mut Window, &mut CursorOptions), With<PrimaryWindow>>) {
-    window.0.resolution.set(560.0, 560.0);
+    let size = std::env::var("WINDOW").unwrap_or_else(|_| "560x560".to_string());
+    let (width, height) = size.split_once('x').expect("WINDOW as WIDTHxHEIGHT");
+    window
+        .0
+        .resolution
+        .set(width.parse().unwrap(), height.parse().unwrap());
     window.1.hit_test = false;
 }
 

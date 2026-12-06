@@ -306,3 +306,28 @@ Result:
   chapter: 7
   kind: rust
   means: "An enum for an answer that can fail: `Ok` with the value, or `Err` with the reason. Like `Option`, but the second variant carries an error."
+
+bundle:
+  chapter: 8
+  kind: bevy
+  means: "A group of components that you spawn together. A tuple of components is a bundle, and so is a tuple of bundles."
+
+discriminant:
+  chapter: 8
+  kind: rust
+  means: "The number Rust gives each variant of an enum whose variants hold no values, counting from 0 in the order they're written. `area as i16` reads it with a cast."
+
+FromWorld:
+  chapter: 8
+  kind: bevy
+  means: "A Bevy trait for a type that makes itself from the whole `World`, such as a resource that loads a file with the `AssetServer`. Every type with a `Default` has it too, so `init_resource` takes either."
+
+impl Trait:
+  chapter: 8
+  kind: rust
+  means: "Writing a trait, such as `impl Bundle`, where a type goes. As a return type it hides the exact type, and as a parameter it takes any type with the trait."
+
+pure function:
+  chapter: 8
+  kind: cs
+  means: "A function whose result depends only on its inputs, and which changes nothing else. The same input always gives the same output, so a test needs nothing but the inputs."

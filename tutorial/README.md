@@ -46,9 +46,10 @@ tutorial/tools/check.sh
 
 The finished game in `core/` and `game/` is where the series ends. Early chapters build smaller versions of some parts, and a later chapter has to grow each one into the finished shape:
 
-- Chapter 3 leaves out `Puzzle::par`, `SplitMix64::pick`, repeated taps on one cell, the difficulty ramp, tiers and serde. It explains `match` but keeps it out of the glossary.
+- Chapter 3 leaves out `SplitMix64::pick`, repeated taps on one cell, the difficulty ramp, tiers and serde. It explains `match` but keeps it out of the glossary.
 - Chapter 4's `Session` has no serde. Its `tap` returns a `bool` instead of a `TapOutcome`, and it has no `can_undo` (only a Make it yours answer adds one), no `Stars::union`, and no `undos_used()` or `hints_used()`.
-- Chapter 6 loads the font in `spawn_board` instead of a `theme::Fonts` resource with a `label()` helper. The page has no `Area` rows and no `fit_page` with `UiScale`, and `Game` has no `new(seed)`. Its board 1 comes from `generate_with_tap_count(1, 3, 0)`, so it differs from the finished game's board 1.
+- Chapter 6's page has no `fit_page` with `UiScale`, and `Game` has no `new(seed)`. Its board 1 comes from `generate_with_tap_count(1, 3, 0)`, so it differs from the finished game's board 1.
 - Chapter 7's `Action` has only `Tap`, derives no `Debug`, `PartialEq` or `Eq`, and there's no `Game::allows`. `Pointer` is private, with no `over()` and `down()`. `out_tile` clears `over` for any tile, where the finished game first checks that it's the same tile. Every tile keeps an `Outline` and only its colour changes, as Bevy's docs suggest, where the finished game inserts and removes the component.
+- Chapter 8's panel has no `Tier` readout, no `Note` beside the meter ("+2 SPARE", "HINT USED") and no `MAX_PIPS` that hides the meter of a long board. The status line never says PERFECT CLEAR, which only a Make it yours answer adds. `Pip` derives only `Debug` and `PartialEq`, and `pips` counts the used taps as the allowance minus `remaining()`, because the reader's `Session` has no `history()`. `Area` has no `TopBar` or `Controls` row and derives nothing, `area()` sets no `grid_column`, and there's no `third()`. `paint_status` takes its components with `into_inner()`, where the finished game writes `&mut *line`. The tests build board 1 with `generate_with_tap_count`, not with the game's `testing` helpers.
 
 When a chapter leaves something out, add it to this list. When a chapter catches up, remove it.
