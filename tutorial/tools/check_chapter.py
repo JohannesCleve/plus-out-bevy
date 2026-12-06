@@ -1,9 +1,9 @@
 """Checks a tutorial chapter's code blocks against its replay.
 
 Every ```rust, ```toml and ```wgsl block must appear, as written or indented
-by four spaces (a test shown without its module), in the replay script, in the
-step folder's files, or in the replay's snapshots of each stage. A ```wgsl
-block is shader code, from a .wesl file. Every line of a
+by four spaces (a test shown without its module), in one of the replay
+script's strings, in the step folder's files, or in the replay's snapshots of
+each stage. A ```wgsl block is shader code, from a .wesl file. Every line of a
 ```text block must be a line of one of the replay's saved outputs, except a
 line of three dots, which marks lines left out. A ```json block may be laid
 out over many lines, but must hold the same data as one line of an output.
@@ -11,6 +11,7 @@ Blocks listed with --allow are skipped, by their first line.
 
 Usage: python3 -I check_chapter.py CHAPTER REPLAY_SCRIPT REPLAY_OUT STEP_DIR [--allow FIRST_LINE ...]
 """
+import ast
 import json
 import pathlib
 import re
@@ -19,8 +20,13 @@ import sys
 chapter, script, out, step = (pathlib.Path(a) for a in sys.argv[1:5])
 allow = sys.argv[sys.argv.index("--allow") + 1:] if "--allow" in sys.argv else []
 
-sources = [script.read_text()] + [p.read_text() for p in step.rglob("*")
-                                  if p.suffix in (".rs", ".toml", ".wesl") and "target" not in p.parts]
+# The replay's snippets as Python reads them, so that a block that shows an
+# escape such as \" or \n, where the snippet means a quote or a line break,
+# matches nothing.
+snippets = [node.value for node in ast.walk(ast.parse(script.read_text()))
+            if isinstance(node, ast.Constant) and isinstance(node.value, str)]
+sources = snippets + [p.read_text() for p in step.rglob("*")
+                      if p.suffix in (".rs", ".toml", ".wesl") and "target" not in p.parts]
 # Replays that keep snapshots of each stage's files.
 sources += [p.read_text() for p in out.glob("snapshots/*/*") if p.suffix in (".rs", ".wesl")]
 THREAD = re.compile(r"^(thread '[^']+') \(\d+\)")

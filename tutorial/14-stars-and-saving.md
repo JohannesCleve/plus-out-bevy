@@ -1378,7 +1378,7 @@ Two small challenges to try on your own. Chapter 15 works the same with or witho
 2. Change the last line of `save_text`:
 
    ```rust
-       serde_json::to_string_pretty(&file).expect(\"a save holds only numbers, lists and flags\")
+       serde_json::to_string_pretty(&file).expect("a save holds only numbers, lists and flags")
    ```
 
    The version test fails:
@@ -1395,7 +1395,7 @@ Two small challenges to try on your own. Chapter 15 works the same with or witho
    The pretty text writes `"version": 1`, with a space, so `replacen` finds nothing to replace, and `assert_ne!` catches it. Write the space into the test's two strings:
 
    ```rust
-           let other = text.replacen(r#""version": 1"#, r#""version": 2"#, 1);\n
+           let other = text.replacen(r#""version": 1"#, r#""version": 2"#, 1);
    ```
 
    Run the game once, and `cat` shows the save over 86 lines, with every number of the two boards on a line of its own:
