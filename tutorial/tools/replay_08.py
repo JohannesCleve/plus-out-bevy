@@ -34,7 +34,11 @@ STEP = REPO / "tutorial/steps/08-show-the-state"
 TARGET = REPO / "target/tutorial-replay"
 DRIVE_RS = pathlib.Path(__file__).resolve().parent / "drive.rs"
 shutil.rmtree(OUT, ignore_errors=True)
-shutil.copytree(REPO / "tutorial/steps/07-tap-a-tile", WORK, ignore=shutil.ignore_patterns("target"))
+# shutil.copy gives every file a new timestamp. The build folder is shared, so a
+# file that kept its old one could look older than another chapter's build of
+# the same crate, and Cargo would run that build instead of this chapter's code.
+shutil.copytree(REPO / "tutorial/steps/07-tap-a-tile", WORK, ignore=shutil.ignore_patterns("target"),
+                copy_function=shutil.copy)
 TARGET.mkdir(exist_ok=True)
 os.symlink(TARGET, WORK / "target")
 subprocess.run(["git", "init", "-q"], cwd=WORK, check=True)

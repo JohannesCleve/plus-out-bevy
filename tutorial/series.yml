@@ -11,9 +11,9 @@ play: https://pocketstarlabs.com/plus-out/play/
 # title, part and description into the new chapter's front matter and delete
 # its entry here.
 coming:
-  - title: Buttons and screens
+  - title: The boards screen
     part: Bevy draws the game
-    description: Add undo, hint and restart with buttons and keys, then a banner for a win and a screen with every board.
+    description: Group the boards into tiers that open with stars, greet each new tier with a banner, and add a second screen that shows every board.
   - title: Animation
     part: Polish
     description: Animate taps, new boards, the hint and the banner.

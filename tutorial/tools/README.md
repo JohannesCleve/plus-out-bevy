@@ -18,7 +18,7 @@ tutorial/tools/check.sh
 
 Chapter 1 has no replay. For it, `check.sh` runs the step folder's tests.
 
-Replays 05 and up run the game for a few seconds at a time, so windows open and close on the screen. Everything runs with Cargo offline, so the crates must already be in Cargo's cache. A build of the repo's own game puts them there. Outputs go to `target/tutorial-out/NN/`. Bevy's build for the replays is kept in `target/tutorial-replay/`, about 7 GB, so Bevy compiles only once. Delete it to time a reader's first build, which takes about 5 minutes.
+Replays 05 and up run the game for a few seconds at a time, so windows open and close on the screen. Everything runs with Cargo offline, so the crates must already be in Cargo's cache. A build of the repo's own game puts them there. Outputs go to `target/tutorial-out/NN/`. Bevy's build for the replays is kept in `target/tutorial-replay/`, about 7 GB, so Bevy compiles only once. Each replay copies the previous step folder with new timestamps, so Cargo always rebuilds the reader's own crates, and never runs another chapter's build of them by mistake. Delete it to time a reader's first build, which takes about 5 minutes.
 
 ## What each file does
 
@@ -27,7 +27,7 @@ Replays 05 and up run the game for a few seconds at a time, so windows open and 
 - `check_prose.py CHAPTER ...` finds em and en dashes, American spellings and -ise forms in the prose, outside code and links.
 - `make_diagrams_NN.py OUT_DIR` draws chapter NN's diagrams as SVG. The palette and fonts are in [STYLE.md](../STYLE.md).
 - `shot.rs` is a small Bevy plugin for pictures. A replay's `shoot()` copies it into the reader's game for one run. It makes the window 560 by 560 points, saves a screenshot after 8 seconds to the path in `SHOT_PATH`, and quits. It turns off the window's hit test, so the mouse pointer can't leave a hover effect in the picture.
-- `drive.rs` is a virtual mouse for the replays from chapter 7 on. A replay's `play()` copies it into the reader's game for one run. It makes the window 560 by 560 points, or the size in `WINDOW`, such as `560x680` for the taller page of chapter 8, and follows the script in `DRIVE`: each move, press and release goes through Bevy's real picking, one step per frame, and a `shot NAME` step saves a picture to `SHOT_DIR/NAME.png`. The real mouse can't reach the window.
+- `drive.rs` is a virtual mouse for the replays from chapter 7 on. A replay's `play()` copies it into the reader's game for one run. It makes the window 560 by 560 points, or the size in `WINDOW`, such as `560x680` for the taller page of chapter 8 or `560x760` for the row of buttons in chapter 9, and follows the script in `DRIVE`: each move, press and release goes through Bevy's real picking, one step per frame. A `key KeyU` step presses and releases a key in one frame, and a `shot NAME` step saves a picture to `SHOT_DIR/NAME.png`. The real mouse can't reach the window.
 - `game-shot/run.sh OUT.png` takes chapter 1's picture of the finished game. It patches `game-shot/shot.rs` into `game/src/main.rs` for one release run at 800 by 807 points, then puts `main.rs` back as it was. It stops when a real save folder exists, so it never touches someone's progress. Every new player gets a seed of their own, so each run shows another board 1.
 - `pip/mood-sheet.html` holds Pip in all eight moods. `pip/split_moods.py SHEET OUT_DIR` cuts it into the `pip-<mood>.svg` files in `tutorial/images/`.
 

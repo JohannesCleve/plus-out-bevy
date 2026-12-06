@@ -22,12 +22,14 @@ sources = [script.read_text()] + [p.read_text() for p in step.rglob("*")
 sources += [p.read_text() for p in out.glob("snapshots/*/*.rs")]
 THREAD = re.compile(r"^(thread '[^']+') \(\d+\)")
 TIMING = re.compile(r"finished in \d+\.\d+s$")
+BUILD_TIME = re.compile(r"(target\(s\) in )[\dm. ]+s$")
 STAMP = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+Z")
 
 
 def normal(line):
     """A line with the parts that change from run to run made the same."""
-    return STAMP.sub("TIME", TIMING.sub("finished in Ns", THREAD.sub(r"\1 (N)", line.rstrip())))
+    line = BUILD_TIME.sub(r"\1Ns", line.rstrip())
+    return STAMP.sub("TIME", TIMING.sub("finished in Ns", THREAD.sub(r"\1 (N)", line)))
 
 
 output_lines = set()

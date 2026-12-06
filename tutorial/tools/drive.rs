@@ -5,11 +5,14 @@
 //!
 //! DRIVE is a list of steps separated by commas. Each step is a time in
 //! seconds and an action: `1.5 move 280 280`, `2 press`, `2.2 release`,
-//! `4 shot press`, `5 quit`. Positions are in points from the window's top
-//! left, and `shot press` saves SHOT_DIR/press.png.
+//! `3 key KeyU`, `4 shot press`, `5 quit`. Positions are in points from the
+//! window's top left. `key KeyU` presses and releases the U key in one frame,
+//! and `shot press` saves SHOT_DIR/press.png.
 //! The real mouse can't reach the window, so it never gets in the way.
 
 use bevy::camera::RenderTarget;
+use bevy::input::ButtonState;
+use bevy::input::keyboard::{Key, KeyboardInput, NativeKey};
 use bevy::picking::pointer::{Location, PointerAction, PointerButton, PointerId, PointerInput};
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
@@ -60,6 +63,7 @@ fn drive(
     window: Single<(Entity, &Window), With<PrimaryWindow>>,
     mut script: Local<Option<Script>>,
     mut inputs: MessageWriter<PointerInput>,
+    mut keys: MessageWriter<KeyboardInput>,
     mut commands: Commands,
     mut exit: MessageWriter<AppExit>,
 ) {
@@ -96,6 +100,27 @@ fn drive(
             commands
                 .spawn(Screenshot::primary_window())
                 .observe(save_to_disk(path));
+            return;
+        }
+        ["key", name] => {
+            let key_code = match *name {
+                "KeyU" => KeyCode::KeyU,
+                "KeyZ" => KeyCode::KeyZ,
+                "KeyH" => KeyCode::KeyH,
+                "KeyR" => KeyCode::KeyR,
+                "KeyN" => KeyCode::KeyN,
+                other => panic!("unknown key {other}"),
+            };
+            for state in [ButtonState::Pressed, ButtonState::Released] {
+                keys.write(KeyboardInput {
+                    key_code,
+                    logical_key: Key::Unidentified(NativeKey::Unidentified),
+                    state,
+                    text: None,
+                    repeat: false,
+                    window: window.0,
+                });
+            }
             return;
         }
         ["quit"] => {

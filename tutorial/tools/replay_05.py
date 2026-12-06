@@ -32,12 +32,19 @@ WORK = OUT / "plus_out"
 STEP = REPO / "tutorial/steps/05-a-window"
 TARGET = REPO / "target/tutorial-replay"  # shared with later replays
 shutil.rmtree(OUT, ignore_errors=True)
-shutil.copytree(REPO / "tutorial/steps/04-a-playing-session", WORK, ignore=shutil.ignore_patterns("target"))
+# shutil.copy gives every file a new timestamp. The build folder is shared, so a
+# file that kept its old one could look older than another chapter's build of
+# the same crate, and Cargo would run that build instead of this chapter's code.
+shutil.copytree(REPO / "tutorial/steps/04-a-playing-session", WORK, ignore=shutil.ignore_patterns("target"),
+                copy_function=shutil.copy)
 TARGET.mkdir(exist_ok=True)
 os.symlink(TARGET, WORK / "target")
 subprocess.run(["git", "init", "-q"], cwd=WORK, check=True)
 ROOT, GAME, MAIN = WORK / "Cargo.toml", WORK / "game/Cargo.toml", WORK / "game/src/main.rs"
 ENV = dict(os.environ, CARGO_NET_OFFLINE="true")
+# The reader ended chapter 4 with cargo test, which built the rules crate, so
+# their first cargo run compiles only the new game crate.
+subprocess.run(["cargo", "test", "-q"], cwd=WORK, check=True, capture_output=True, env=ENV)
 runs = 0
 
 

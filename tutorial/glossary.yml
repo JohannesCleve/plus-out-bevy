@@ -331,3 +331,28 @@ pure function:
   chapter: 8
   kind: cs
   means: "A function whose result depends only on its inputs, and which changes nothing else. The same input always gives the same output, so a test needs nothing but the inputs."
+
+closure:
+  chapter: 9
+  kind: rust
+  means: "A function without a name, written where it's needed, such as `|control| shown(control, game)`. Unlike a function, it can use the variables around it."
+
+deprecated:
+  chapter: 9
+  kind: cs
+  means: "Marked for removal. A deprecated name still works for a while, but every use of it gives a warning that names what to use instead."
+
+required component:
+  chapter: 9
+  kind: bevy
+  means: "A component that another component needs. Bevy adds it, with its default value, whenever the other one is spawned without it. `Node` requires a `BackgroundColor` and a `BorderColor`."
+
+type alias:
+  chapter: 9
+  kind: rust
+  means: "A second name for an existing type, written with the keyword `type`. It names only the type, so an alias of a struct with no fields can't stand for the struct's value."
+
+widget:
+  chapter: 9
+  kind: bevy
+  means: "A component that comes with behaviour already attached. Bevy's `Button` watches the pointer and triggers `Activate` when it's clicked, but draws nothing itself."
