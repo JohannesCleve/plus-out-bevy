@@ -11,9 +11,6 @@ play: https://pocketstarlabs.com/plus-out/play/
 # title, part and description into the new chapter's front matter and delete
 # its entry here.
 coming:
-  - title: Draw the board
-    part: Bevy draws the game
-    description: Draw the 25 tiles from the rules crate, with Bevy's UI nodes, a font and the game's colours.
   - title: Tap a tile
     part: Bevy draws the game
     description: Turn a mouse click into a tap, and outline the cells a tap will change.

@@ -216,3 +216,63 @@ system:
   chapter: 5
   kind: bevy
   means: "A plain Rust function that Bevy runs on a schedule. Its parameters say what it needs, such as `Commands` to spawn entities."
+
+asset:
+  chapter: 6
+  kind: bevy
+  means: "A file the game loads while it runs, such as a font, a picture or a sound. Bevy looks for assets in the `assets` folder next to the game's `Cargo.toml`."
+
+child:
+  chapter: 6
+  kind: bevy
+  means: "An entity that belongs to another, its parent, through a `ChildOf` component. A UI node lays out its children inside itself."
+
+flexbox:
+  chapter: 6
+  kind: cs
+  means: "A way to lay out boxes in a row or a column. It comes from CSS on the web, and Bevy's nodes use it unless you ask for a grid."
+
+grid:
+  chapter: 6
+  kind: cs
+  means: "A way to lay out boxes in rows and columns of cells. The board is a grid of five columns."
+
+handle:
+  chapter: 6
+  kind: bevy
+  means: "A small value that stands for an asset, such as `Handle<Font>`. `load` returns one at once, and the file arrives later."
+
+marker component:
+  chapter: 6
+  kind: bevy
+  means: "A component without data, such as `Page`. It marks an entity so that systems can find it."
+
+node:
+  chapter: 6
+  kind: bevy
+  means: "A box in Bevy's user interface: an entity with a `Node` component, which sets its size and how it lays out its children."
+
+orphan rule:
+  chapter: 6
+  kind: rust
+  means: "Rust's rule that a crate may implement a trait for a type only if the crate defines the trait or the type."
+
+query:
+  chapter: 6
+  kind: bevy
+  means: "A system parameter that finds every entity with the components you name, such as `Query<(&Digit, &mut Text)>`."
+
+run condition:
+  chapter: 6
+  kind: bevy
+  means: "A check that decides whether a system runs on a frame, such as `resource_changed::<Game>`."
+
+single source of truth:
+  chapter: 6
+  kind: cs
+  means: "Keeping each piece of state in one place, and working everything else out from it. The tiles hold no copy of the board, and are painted from the rules."
+
+tuple:
+  chapter: 6
+  kind: rust
+  means: "A fixed group of values in parentheses, such as `(960, 840)`. The values can have different types."
