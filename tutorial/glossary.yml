@@ -176,3 +176,43 @@ variant:
   chapter: 4
   kind: rust
   means: "One item in an enum's list, such as `Status::Won`. A variant can hold values, as `Hint::Tap(12)` holds a cell."
+
+component:
+  chapter: 5
+  kind: bevy
+  means: "A piece of data attached to an entity, such as `Camera2d` or `Transform`."
+
+ECS:
+  chapter: 5
+  kind: cs
+  means: "Short for entity component system. A way to build a game from entities, the components that hold their data, and systems that work on them. Bevy is built on it."
+
+entity:
+  chapter: 5
+  kind: bevy
+  means: "One thing in the game world, such as the window or the camera. An entity is only an ID, and its components hold its data."
+
+feature:
+  chapter: 5
+  kind: rust
+  means: "An optional part of a crate that you switch on in `Cargo.toml`. Leaving out the features you don't need makes the crate smaller and quicker to build."
+
+plugin:
+  chapter: 5
+  kind: bevy
+  means: "A piece of setup for a Bevy app, added with `add_plugins`. `DefaultPlugins` adds the window, input, drawing and much more."
+
+profile:
+  chapter: 5
+  kind: rust
+  means: "A set of build settings in `Cargo.toml`, such as how hard the compiler optimizes. `cargo build` and `cargo run` use the `dev` profile."
+
+resource:
+  chapter: 5
+  kind: bevy
+  means: "A value the app holds exactly one of, such as `ClearColor` or `Time`. Any system can ask for it."
+
+system:
+  chapter: 5
+  kind: bevy
+  means: "A plain Rust function that Bevy runs on a schedule. Its parameters say what it needs, such as `Commands` to spawn entities."
