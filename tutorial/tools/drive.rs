@@ -121,6 +121,7 @@ fn drive(
                 "KeyR" => KeyCode::KeyR,
                 "KeyN" => KeyCode::KeyN,
                 "KeyB" => KeyCode::KeyB,
+                "KeyM" => KeyCode::KeyM,
                 "Escape" => KeyCode::Escape,
                 other => panic!("unknown key {other}"),
             };

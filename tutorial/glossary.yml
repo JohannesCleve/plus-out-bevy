@@ -416,3 +416,53 @@ lifecycle event:
   chapter: 11
   kind: bevy
   means: "An event Bevy triggers by itself when a component's life changes, such as `Add` when it's added to an entity. An observer of `Add<HintRing>` runs for every new hint ring."
+
+sample:
+  chapter: 12
+  kind: cs
+  means: "One number of a sound: where the speaker should be at one moment. A sound is a long list of samples, played one after another."
+
+sample rate:
+  chapter: 12
+  kind: cs
+  means: "How many samples make one second of sound. A music CD and this game use 44,100."
+
+frequency:
+  chapter: 12
+  kind: cs
+  means: "How many times a second a wave repeats, counted in hertz. You hear it as pitch: the higher the frequency, the higher the note."
+
+harmonic:
+  chapter: 12
+  kind: cs
+  means: "A quieter wave at a whole multiple of a note's frequency, such as twice or three times it. Harmonics make a note sound round instead of thin."
+
+envelope:
+  chapter: 12
+  kind: cs
+  means: "How a note's volume changes over time: how fast it swells in, and how it fades away. A note without a swell clicks."
+
+mixing:
+  chapter: 12
+  kind: cs
+  means: "Playing several sounds at once by adding their waves together, sample by sample."
+
+clipping:
+  chapter: 12
+  kind: cs
+  means: "What happens to a sample louder than the largest number it can hold: it's cut off at that number, and the sound crackles."
+
+little-endian:
+  chapter: 12
+  kind: cs
+  means: "Storing a number's bytes lowest first. 44,100 as four little-endian bytes is 68, 172, 0 and 0. Rust's `to_le_bytes` gives them."
+
+byte string:
+  chapter: 12
+  kind: rust
+  means: "A string literal with a `b` in front, such as `b\"RIFF\"`, which gives its letters as bytes: a `&[u8; 4]` here."
+
+hashing:
+  chapter: 12
+  kind: cs
+  means: "Working out a number from a value, so that a `HashMap` can find it quickly. A `HashMap`'s keys must implement `Hash`."

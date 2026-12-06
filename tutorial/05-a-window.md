@@ -75,7 +75,7 @@ bevy = { version = "0.20.1", default-features = false, features = ["2d", "ui"] }
 The braces hold the dependency's settings on one line:
 
 - `version = "0.20.1"` is the Bevy release this series is written for. Chapter 1's Go deeper box about where libraries come from explains what the version allows.
-- Bevy is split into parts that you can switch on and off, called **features**. Without any settings, you get its default features: 2D, 3D, user interfaces and audio. `default-features = false` switches those off, and `features = ["2d", "ui"]` switches two of them back on. The game draws flat shapes and buttons, so it doesn't need 3D, and every feature left out is code that never has to compile. Sound gets features of its own in chapter 11.
+- Bevy is split into parts that you can switch on and off, called **features**. Without any settings, you get its default features: 2D, 3D, user interfaces and audio. `default-features = false` switches those off, and `features = ["2d", "ui"]` switches two of them back on. The game draws flat shapes and buttons, so it doesn't need 3D, and every feature left out is code that never has to compile. Sound gets features of its own in chapter 12.
 
 Then open `Cargo.toml` in the `plus_out` folder, the workspace's own, and add these lines at the end:
 
