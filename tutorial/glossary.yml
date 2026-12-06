@@ -101,3 +101,43 @@ vector:
   chapter: 2
   kind: rust
   means: "A list that can grow, written `Vec`. `Vec::new()` makes an empty one, `push` adds an item at the end, and `vec![1, 2, 3]` makes one with items in it."
+
+brute force:
+  chapter: 3
+  kind: cs
+  means: "Solving a problem by trying every possibility and keeping the best. It's simple, but often far too slow: on one Plus Out board it would take more than a quadrillion tries."
+
+cast:
+  chapter: 3
+  kind: rust
+  means: "Converting a value to another number type with `as`, such as `bound as u64`. Rust never converts number types on its own."
+
+dereference:
+  chapter: 3
+  kind: rust
+  means: "Reaching the value a reference points at, written with `*`. `*tap = 2` writes 2 into the value `tap` refers to."
+
+light chasing:
+  chapter: 3
+  kind: cs
+  means: "Solving a Plus Out board row by row. The taps on the top row force every tap below it, so trying all 1,024 top rows finds every solution."
+
+Option:
+  chapter: 3
+  kind: rust
+  means: "A value that may be missing: either `Some(value)` or `None`. A function that might have no answer returns an `Option`, and the caller has to handle both cases."
+
+recursion:
+  chapter: 3
+  kind: cs
+  means: "A function that calls itself, with a different input, until it reaches a case it can answer directly."
+
+seed:
+  chapter: 3
+  kind: cs
+  means: "The number a random number generator starts from. The same seed always gives the same numbers, so a puzzle can be built again from its seed."
+
+slice:
+  chapter: 3
+  kind: rust
+  means: "A borrowed run of items that sit side by side in an array or a vector, such as `&mut [usize]`. A function that takes a slice works on both."

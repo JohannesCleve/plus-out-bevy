@@ -11,9 +11,6 @@ play: https://pocketstarlabs.com/plus-out/play/
 # title, part and description into the new chapter's front matter and delete
 # its entry here.
 coming:
-  - title: The puzzles
-    part: Rust and the rules
-    description: Make puzzles from a seed, with a small random number generator, a solver that finds the fewest taps that clear a board, and a tap allowance for each puzzle.
   - title: A playing session
     part: Rust and the rules
     description: Play one puzzle by the rules, with taps left, undo, hints, a win or a loss, and the stars a clear earns.
