@@ -14,7 +14,7 @@ tutorial/tools/check.sh
 2. redraws the chapter's diagrams and compares them with `tutorial/images/`;
 3. replays the chapter, and fails when the reader's files differ from the step folder;
 4. checks the chapter's code blocks and outputs with `check_chapter.py`;
-5. compares the replay's pictures with `tutorial/images/`. A difference is only reported, because a screen with another scale factor draws other pixels.
+5. compares the replay's pictures with `tutorial/images/`. A difference is only reported, because a screen with another scale factor draws other pixels. A picture that comes out all black means the game's window drew no frames at that moment, for example while it was hidden. Run the check again.
 
 Chapter 1 has no replay. For it, `check.sh` runs the step folder's tests.
 
@@ -27,6 +27,7 @@ Replays 05 and up run the game for a few seconds at a time, so windows open and 
 - `check_prose.py CHAPTER ...` finds em and en dashes, American spellings and -ise forms in the prose, outside code and links.
 - `make_diagrams_NN.py OUT_DIR` draws chapter NN's diagrams as SVG. The palette and fonts are in [STYLE.md](../STYLE.md).
 - `shot.rs` is a small Bevy plugin for pictures. A replay's `shoot()` copies it into the reader's game for one run. It makes the window 560 by 560 points, saves a screenshot after 8 seconds to the path in `SHOT_PATH`, and quits. It turns off the window's hit test, so the mouse pointer can't leave a hover effect in the picture.
+- `drive.rs` is a virtual mouse for the replays from chapter 7 on. A replay's `play()` copies it into the reader's game for one run. It makes the window 560 by 560 points and follows the script in `DRIVE`: each move, press and release goes through Bevy's real picking, one step per frame, and a `shot NAME` step saves a picture to `SHOT_DIR/NAME.png`. The real mouse can't reach the window.
 - `game-shot/run.sh OUT.png` takes chapter 1's picture of the finished game. It patches `game-shot/shot.rs` into `game/src/main.rs` for one release run at 800 by 807 points, then puts `main.rs` back as it was. It stops when a real save folder exists, so it never touches someone's progress. Every new player gets a seed of their own, so each run shows another board 1.
 - `pip/mood-sheet.html` holds Pip in all eight moods. `pip/split_moods.py SHEET OUT_DIR` cuts it into the `pip-<mood>.svg` files in `tutorial/images/`.
 
@@ -37,6 +38,7 @@ Copy the newest replay and keep its helpers:
 - `edit(path, anchor, new)` puts new code after an anchor that occurs exactly once, or before it with `before=True`. `replace(path, old, new)` swaps text that occurs exactly once. Both stop the replay when the text isn't there, so a snippet that no longer fits fails loudly.
 - `run(name, *command)` runs a command in the work folder and saves its output.
 - `play(name, seconds)` runs the game for a few seconds and saves its log. `shoot(name)` saves a picture of the window to `OUT/name.png`.
+- From chapter 7 on, `play(name, script)` drives the virtual mouse from `drive.rs` instead, and a `shot` step in the script takes each picture.
 - `formatted()` asserts that `cargo fmt --check` passes, and `snapshot(name)` saves the sources of a stage.
 
 Then write the chapter's steps as edits, in the chapter's order:

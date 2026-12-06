@@ -276,3 +276,33 @@ tuple:
   chapter: 6
   kind: rust
   means: "A fixed group of values in parentheses, such as `(960, 840)`. The values can have different types."
+
+change detection:
+  chapter: 7
+  kind: bevy
+  means: "Bevy notes when each resource or component was last changed. `is_changed()` says whether that happened since the system last ran, and every write through `ResMut` counts."
+
+event:
+  chapter: 7
+  kind: bevy
+  means: "A message that something just happened, such as `PointerClick`. Triggering an event runs its observers."
+
+observer:
+  chapter: 7
+  kind: bevy
+  means: "A function that runs when an event is triggered. Its first parameter, such as `On<PointerClick>`, names the event and holds it."
+
+picking:
+  chapter: 7
+  kind: bevy
+  means: "How Bevy finds the entity under the pointer, and sends it pointer events such as `PointerOver` and `PointerClick`."
+
+propagation:
+  chapter: 7
+  kind: bevy
+  means: "A pointer event starts at the entity under the pointer and then goes to its parent, and on up to the window. On web pages the same idea is called bubbling."
+
+Result:
+  chapter: 7
+  kind: rust
+  means: "An enum for an answer that can fail: `Ok` with the value, or `Err` with the reason. Like `Option`, but the second variant carries an error."

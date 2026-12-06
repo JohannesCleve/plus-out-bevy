@@ -11,9 +11,6 @@ play: https://pocketstarlabs.com/plus-out/play/
 # title, part and description into the new chapter's front matter and delete
 # its entry here.
 coming:
-  - title: Tap a tile
-    part: Bevy draws the game
-    description: Turn a mouse click into a tap, and outline the cells a tap will change.
   - title: Show the state
     part: Bevy draws the game
     description: Show the taps left, a tap meter and a status line that change after every tap.
