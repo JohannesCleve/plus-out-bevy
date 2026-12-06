@@ -11,9 +11,6 @@ play: https://pocketstarlabs.com/plus-out/play/
 # title, part and description into the new chapter's front matter and delete
 # its entry here.
 coming:
-  - title: The backdrop shader
-    part: Polish
-    description: Write a shader that draws a slowly drifting field of light behind the board.
   - title: Stars and saving
     part: Save and share
     description: Show the stars each clear earns, and save the game so it's waiting the next time you play.

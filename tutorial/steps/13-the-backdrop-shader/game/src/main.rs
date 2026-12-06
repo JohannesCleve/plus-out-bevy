@@ -1,0 +1,47 @@
+use bevy::prelude::*;
+
+mod animation;
+mod backdrop;
+mod banner;
+mod board;
+mod boards;
+mod buttons;
+mod controls;
+mod game;
+mod hint;
+mod hud;
+mod input;
+mod keys;
+mod page;
+mod screens;
+mod sound;
+mod theme;
+
+fn main() {
+    App::new()
+        .add_plugins(DefaultPlugins.set(WindowPlugin {
+            primary_window: Some(Window {
+                title: "Plus Out".into(),
+                resolution: (960, 840).into(),
+                ..default()
+            }),
+            ..default()
+        }))
+        .insert_resource(ClearColor(theme::NAVY))
+        .add_plugins((theme::plugin, page::plugin, game::plugin, board::plugin))
+        .add_plugins(input::plugin)
+        .add_plugins(hud::plugin)
+        .add_plugins((keys::plugin, hint::plugin))
+        .add_plugins((buttons::plugin, controls::plugin))
+        .add_plugins((screens::plugin, boards::plugin, banner::plugin))
+        .add_plugins(animation::plugin)
+        .add_plugins(sound::plugin)
+        .add_plugins(backdrop::plugin)
+        .add_systems(Startup, spawn_camera)
+        .run();
+}
+
+/// One camera draws everything the game shows.
+fn spawn_camera(mut commands: Commands) {
+    commands.spawn(Camera2d);
+}

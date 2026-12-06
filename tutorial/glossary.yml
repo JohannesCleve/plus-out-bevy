@@ -466,3 +466,58 @@ hashing:
   chapter: 12
   kind: cs
   means: "Working out a number from a value, so that a `HashMap` can find it quickly. A `HashMap`'s keys must implement `Hash`."
+
+shader:
+  chapter: 13
+  kind: cs
+  means: "A small program that runs on the graphics card, on many of its cores at once."
+
+fragment shader:
+  chapter: 13
+  kind: cs
+  means: "A shader that runs once for every pixel a shape covers, and gives back that pixel's colour."
+
+WESL:
+  chapter: 13
+  kind: bevy
+  means: "The language Bevy's shaders are written in: WGSL, the shading language of WebGPU, with `import` lines and a few more things on top."
+
+mesh:
+  chapter: 13
+  kind: bevy
+  means: "A shape made of triangles, the only kind of shape a graphics card draws. A rectangle is two. `Mesh2d` holds a 2D mesh's handle."
+
+material:
+  chapter: 13
+  kind: bevy
+  means: "What says how to colour a mesh: which shader to run, and which values to hand it. `Material2d` makes one for 2D meshes."
+
+uniform:
+  chapter: 13
+  kind: cs
+  means: "A value that's the same for every pixel of one draw. The game writes it, and the shader reads it. `#[uniform(0)]` puts a material's field in slot 0."
+
+linear colour:
+  chapter: 13
+  kind: cs
+  means: "Colour numbers in proportion to the light, the kind a Bevy shader gives back. Colours written as `0xRRGGBB` are sRGB instead, which spends more of its numbers on dark shades."
+
+domain warping:
+  chapter: 13
+  kind: cs
+  means: "Bending the coordinates before drawing a pattern with them, so straight stripes come out folded."
+
+dithering:
+  chapter: 13
+  kind: cs
+  means: "Adding a little noise to every pixel, so the steps of a slow gradient show as fine grain instead of bands."
+
+signed distance function:
+  chapter: 13
+  kind: cs
+  means: "A function that gives the distance from a point to a shape's edge: positive outside the shape, and negative inside it."
+
+ring buffer:
+  chapter: 13
+  kind: cs
+  means: "A fixed row of slots filled in turn, round and round, so the newest entry always takes the place of the oldest."
