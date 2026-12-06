@@ -47,6 +47,11 @@ row-major order:
   kind: cs
   means: "Keeping a grid in one list, row after row. On a board `SIZE` cells wide, the cell in row `r` and column `c` has index `r * SIZE + c`."
 
+toolchain:
+  chapter: 1
+  kind: rust
+  means: "One release of Rust's tools: the compiler, `cargo` and the standard library. `rustup` installs toolchains, and `rust-toolchain.toml` picks the one a folder uses."
+
 workspace:
   chapter: 1
   kind: rust

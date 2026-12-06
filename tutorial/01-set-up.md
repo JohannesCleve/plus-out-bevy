@@ -101,7 +101,7 @@ channel = "1.100.1"
 components = ["rustfmt", "clippy"]
 ```
 
-`rustup` reads this file every time you run `cargo` inside this folder. If Rust 1.100.1 isn't installed yet, `rustup` downloads it first, together with `rustfmt`, which formats code, and `clippy`, which points out mistakes. Ask `cargo` for its version again to see the pin at work:
+`rustup` reads this file every time you run `cargo` inside this folder. `channel` names the **toolchain** to use, which is one release of Rust's tools: the compiler, `cargo` and the standard library. If Rust 1.100.1 isn't installed yet, `rustup` downloads it first, together with `rustfmt`, which formats code, and `clippy`, which points out mistakes. Ask `cargo` for its version again to see the pin at work:
 
 ```bash
 cargo --version
@@ -114,6 +114,10 @@ cargo 1.100.1 (3acc79c0c 2026-11-05)
 > ![Pip, calm](images/pip-calm.svg)
 >
 > **Pip:** I ran every command in this series with exactly this version. When yours matches, what you see on your screen matches what I show you.
+
+### Why not `channel = "stable"`?
+
+`channel` can also be `"stable"`, which means the newest release. Rust ships one every six weeks, so with `"stable"` the toolchain changes each time you run `rustup update`. That's a fine choice for your own projects. Here, an exact version keeps your compiler's messages word for word the same as the ones in the chapters.
 
 ## A workspace with one crate
 
@@ -132,7 +136,26 @@ resolver = "3"
 members = []
 ```
 
-`members` lists the crates in the workspace, and it's empty for now. `resolver = "3"` tells `cargo` to pick library versions by its newest rules. Leave that line out and `cargo` warns you about it on every build.
+`members` lists the crates in the workspace, and it's empty for now. `resolver = "3"` chooses the rules `cargo` follows when it picks the libraries your crates use. Version 3 is the newest, and it's the one edition 2024 expects. Leave that line out and `cargo` warns you about it on every build.
+
+<details class="deeper">
+<summary>Go deeper: what are the other resolvers?</summary>
+
+The resolver is the part of `cargo` that picks a version of every library the workspace uses. It also decides which of each library's optional features are switched on. Rust 1.100.1 knows three:
+
+- `"1"` is the original. When any crate switches on a feature of a library, every use of that library gets it.
+- `"2"` keeps features where they're asked for. Features that only tests, build scripts or other platforms need no longer end up in your normal build. Edition 2021 uses it.
+- `"3"` does everything `"2"` does. It also prefers library versions that work with the oldest Rust your crate supports, if your crate states one. Edition 2024 uses it.
+
+Pick the one that matches the edition of your crates: `"3"` for 2024, and `"2"` for 2021 or for a project that must build with a Rust older than 1.84, which doesn't know `"3"`. `"1"` only makes sense in an old project that relies on how it shares features.
+
+A crate's own `Cargo.toml` doesn't need the line, because the crate's edition implies its resolver. This `Cargo.toml` has no crate of its own, and `cargo` calls that a virtual workspace. With no edition to go by, `cargo` falls back to `"1"` and warns on every build:
+
+```text
+warning: virtual workspace defaulting to `resolver = "1"` despite one or more workspace members being on edition 2024 which implies `resolver = "3"`
+```
+
+</details>
 
 Now let `cargo` make the rules crate:
 
@@ -192,6 +215,12 @@ A version like `"0.20.1"` doesn't mean exactly 0.20.1. It means that version or 
 > **Pip:** I tried that once. Without `--name`, `cargo` names the crate after its folder, and then it warns that "package name `core` may be confused with the package with that name in Rust's standard library".
 
 Rust's standard library really does have a part called `core`, so the longer name avoids a clash. It also reads well where it's used. In chapter 6, the game's board module starts with `use plus_out_core::CELL_COUNT;`, and the crate name says exactly where `CELL_COUNT` comes from.
+
+### How is the edition different from the Rust version?
+
+The Rust version in `rust-toolchain.toml` picks the compiler. The edition tells that compiler which language rules to apply to one crate. So far a new edition has come out every three years, and each one gathers the few changes that would break older code, such as a new keyword.
+
+A new compiler still understands every older edition. Rust 1.100.1 compiles crates written for 2015, 2018, 2021 and 2024. So updating Rust never changes your edition, and moving a crate to a new edition is a step you take on purpose. Crates of different editions work together, so a 2024 crate can use a library written for 2021.
 
 ## Run your first test
 
@@ -431,7 +460,7 @@ Two small challenges to try on your own. Chapter 2 works the same with or withou
 
 ## Recap
 
-- `rustup` installed Rust, and `rust-toolchain.toml` pins the project to Rust 1.100.1.
+- `rustup` installed Rust, and `rust-toolchain.toml` pins the project to the Rust 1.100.1 toolchain. The edition in `Cargo.toml` is separate. It says which language rules a crate follows.
 - The `plus_out` folder is a workspace with one library crate, `plus_out_core`, in the `core` folder.
 - `board.rs` holds the board's three constants. `lib.rs` names the module and re-exports the constants with `pub use`.
 - Tests are functions marked `#[test]` that check values with `assert_eq!`. `cargo test` runs them, and you've watched one fail and pass again.
