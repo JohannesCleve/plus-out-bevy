@@ -23,7 +23,7 @@ Replays 05 and up run the game for a few seconds at a time, so windows open and 
 ## What each file does
 
 - `replay_NN.py REPO OUT [--write-step]` replays chapter NN. It copies the previous chapter's step folder to `OUT/plus_out`, applies every snippet of the chapter in order, and runs every command the chapter runs. Each command's output goes to `OUT/NN-name.txt`. Most replays also keep the source files of each stage in `OUT/snapshots/`. With `--write-step` it writes the finished project to the chapter's step folder. Without it, it prints whether each file matches the step folder.
-- `check_chapter.py CHAPTER REPLAY OUT STEP [--allow FIRST_LINE ...]` checks that every `rust`, `toml` and `wgsl` block of a chapter appears in the replay, the step folder or a snapshot, and that every line of a `text` block appears in an output. It treats timings, thread numbers and log times as equal. `--allow` skips blocks no replay can produce, such as a folder tree, by their first line. `check.sh` lists each chapter's allowed blocks.
+- `check_chapter.py CHAPTER REPLAY OUT STEP [--allow FIRST_LINE ...]` checks that every `rust`, `toml` and `wgsl` block of a chapter appears in the replay, the step folder or a snapshot, that every line of a `text` block appears in an output, and that every `json` block holds the same data as one line of an output, however it's laid out. It treats timings, thread numbers and log times as equal. `--allow` skips blocks no replay can produce, such as a folder tree, by their first line. `check.sh` lists each chapter's allowed blocks.
 - `check_prose.py CHAPTER ...` finds em and en dashes, American spellings and -ise forms in the prose, outside code and links.
 - `make_diagrams_NN.py OUT_DIR` draws chapter NN's diagrams as SVG. The palette and fonts are in [STYLE.md](../STYLE.md).
 - `shot.rs` is a small Bevy plugin for pictures. A replay's `shoot()` copies it into the reader's game for one run. It makes the window 560 by 560 points, saves a screenshot after 8 seconds to the path in `SHOT_PATH`, and quits. It turns off the window's hit test, so the mouse pointer can't leave a hover effect in the picture.
@@ -40,6 +40,7 @@ Copy the newest replay and keep its helpers:
 - `play(name, seconds)` runs the game for a few seconds and saves its log. `shoot(name)` saves a picture of the window to `OUT/name.png`.
 - From chapter 7 on, `play(name, script)` drives the virtual mouse from `drive.rs` instead, and a `shot` step in the script takes each picture.
 - `formatted()` asserts that `cargo fmt --check` passes, and `snapshot(name)` saves the sources of a stage.
+- From chapter 14 on, the game saves itself into the preferences folder, which on macOS is `$HOME/Library/Preferences`. `play()` sets `HOME` to `OUT/home` for every run, so a replay never reads or writes the real save. `fresh_start()` empties that folder, and `show_save(name)` saves the save file's text as an output, as `cat` prints it.
 
 Then write the chapter's steps as edits, in the chapter's order:
 

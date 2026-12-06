@@ -521,3 +521,33 @@ ring buffer:
   chapter: 13
   kind: cs
   means: "A fixed row of slots filled in turn, round and round, so the newest entry always takes the place of the oldest."
+
+serialization:
+  chapter: 14
+  kind: cs
+  means: "Turning a value into text or bytes that can be stored or sent. Deserialization turns them back into the value."
+
+serde:
+  chapter: 14
+  kind: serde
+  means: "Rust's crate for serialization. `#[derive(Serialize, Deserialize)]` writes the code for a type, and other crates, such as `serde_json`, pick the format."
+
+JSON:
+  chapter: 14
+  kind: cs
+  means: "A text format for data that most languages read: objects in braces, lists in square brackets, strings, numbers, `true` and `false`."
+
+trait bound:
+  chapter: 14
+  kind: rust
+  means: "A demand that a type has a trait, such as a map that can only be read when its values can. The compiler checks every one."
+
+atomic write:
+  chapter: 14
+  kind: cs
+  means: "Writing a file so that a reader finds the old text or the new, never half: write a temporary file, then rename it over the old one."
+
+Local:
+  chapter: 14
+  kind: bevy
+  means: "A system parameter that keeps a value of the system's own from one run to the next, such as the last text it saved."

@@ -5,11 +5,13 @@ by four spaces (a test shown without its module), in the replay script, in the
 step folder's files, or in the replay's snapshots of each stage. A ```wgsl
 block is shader code, from a .wesl file. Every line of a
 ```text block must be a line of one of the replay's saved outputs, except a
-line of three dots, which marks lines left out. Blocks listed with --allow are
-skipped, by their first line.
+line of three dots, which marks lines left out. A ```json block may be laid
+out over many lines, but must hold the same data as one line of an output.
+Blocks listed with --allow are skipped, by their first line.
 
 Usage: python3 -I check_chapter.py CHAPTER REPLAY_SCRIPT REPLAY_OUT STEP_DIR [--allow FIRST_LINE ...]
 """
+import json
 import pathlib
 import re
 import sys
@@ -37,8 +39,18 @@ output_lines = set()
 for p in out.glob("*.txt"):
     output_lines.update(normal(line) for line in p.read_text().splitlines())
 
+
+def as_json(line):
+    try:
+        return json.loads(line)
+    except ValueError:
+        return None
+
+
+output_json = [as_json(line) for line in output_lines if line.startswith("{")]
+
 blocks = re.findall(r"^( *)```(\w+)\n(.*?)^\1```$", chapter.read_text(), re.M | re.S)
-problems, counts = [], {"rust": 0, "toml": 0, "wgsl": 0, "text": 0}
+problems, counts = [], {"rust": 0, "toml": 0, "wgsl": 0, "text": 0, "json": 0}
 for indent, kind, body in blocks:
     body = "\n".join(line[len(indent):] for line in body.splitlines()) + "\n"
     first = body.splitlines()[0] if body.strip() else ""
@@ -53,9 +65,12 @@ for indent, kind, body in blocks:
         for line in body.splitlines():
             if line.strip() and line != "..." and normal(line) not in output_lines:
                 problems.append(f"text line not in any output: {line!r}")
+    if kind == "json" and as_json(body) not in output_json:
+        problems.append(f"json block not the data of any output line:\n{body}")
 
 shader = f", {counts['wgsl']} wgsl" if counts["wgsl"] else ""
-print(f"checked {counts['rust']} rust, {counts['toml']} toml{shader} and {counts['text']} text blocks")
+data = f", {counts['json']} json" if counts["json"] else ""
+print(f"checked {counts['rust']} rust, {counts['toml']} toml{shader}{data} and {counts['text']} text blocks")
 for problem in problems:
     print("PROBLEM:", problem)
 sys.exit(1 if problems else 0)

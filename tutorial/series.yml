@@ -11,9 +11,6 @@ play: https://pocketstarlabs.com/plus-out/play/
 # title, part and description into the new chapter's front matter and delete
 # its entry here.
 coming:
-  - title: Stars and saving
-    part: Save and share
-    description: Show the stars each clear earns, and save the game so it's waiting the next time you play.
   - title: In the browser
     part: Save and share
     description: Build the game for the web and put it on a page anyone can open.
