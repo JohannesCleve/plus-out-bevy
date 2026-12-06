@@ -356,3 +356,33 @@ widget:
   chapter: 9
   kind: bevy
   means: "A component that comes with behaviour already attached. Bevy's `Button` watches the pointer and triggers `Activate` when it's clicked, but draws nothing itself."
+
+saturating arithmetic:
+  chapter: 10
+  kind: cs
+  means: "Arithmetic that stops at the end of a type instead of running past it. `saturating_sub` on a `u32` stops at 0, where a plain subtraction would panic in a debug build."
+
+range:
+  chapter: 10
+  kind: rust
+  means: "A value that stands for every number between two ends. `1..=15` includes both ends, has the type `RangeInclusive<u32>`, and `contains` asks it whether it holds a number."
+
+map:
+  chapter: 10
+  kind: cs
+  means: "A collection of values, each found by its own key. Rust's `BTreeMap` keeps its keys in order, so it can give back its last entry or the entries in a range."
+
+short-circuit evaluation:
+  chapter: 10
+  kind: cs
+  means: "`||` looks at its right side only when the left side is false, and `&&` only when the left side is true. The right side can rely on what the left side ruled out."
+
+state:
+  chapter: 10
+  kind: bevy
+  means: "A value Bevy keeps as a resource and changes only between two frames, such as the screen in front. A system writes `NextState` to ask for a change, and `OnEnter`, `DespawnOnExit` and `in_state` act on it."
+
+timer:
+  chapter: 10
+  kind: bevy
+  means: "A clock that counts up to a set time. A system moves it on with `tick` and the time since the last frame, and `is_finished` says when it has run out."

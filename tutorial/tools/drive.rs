@@ -109,6 +109,8 @@ fn drive(
                 "KeyH" => KeyCode::KeyH,
                 "KeyR" => KeyCode::KeyR,
                 "KeyN" => KeyCode::KeyN,
+                "KeyB" => KeyCode::KeyB,
+                "Escape" => KeyCode::Escape,
                 other => panic!("unknown key {other}"),
             };
             for state in [ButtonState::Pressed, ButtonState::Released] {
