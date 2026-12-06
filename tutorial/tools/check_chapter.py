@@ -1,0 +1,57 @@
+"""Checks a tutorial chapter's code blocks against its replay.
+
+Every ```rust and ```toml block must appear, as written or indented by four
+spaces (a test shown without its module), in the replay script, in the step
+folder's files, or in the replay's snapshots of each stage. Every line of a
+```text block must be a line of one of the replay's saved outputs, except a
+line of three dots, which marks lines left out. Blocks listed with --allow are
+skipped, by their first line.
+
+Usage: python3 -I check_chapter.py CHAPTER REPLAY_SCRIPT REPLAY_OUT STEP_DIR [--allow FIRST_LINE ...]
+"""
+import pathlib
+import re
+import sys
+
+chapter, script, out, step = (pathlib.Path(a) for a in sys.argv[1:5])
+allow = sys.argv[sys.argv.index("--allow") + 1:] if "--allow" in sys.argv else []
+
+sources = [script.read_text()] + [p.read_text() for p in step.rglob("*")
+                                  if p.suffix in (".rs", ".toml") and "target" not in p.parts]
+# Replays that keep snapshots of each stage's files.
+sources += [p.read_text() for p in out.glob("snapshots/*/*.rs")]
+THREAD = re.compile(r"^(thread '[^']+') \(\d+\)")
+TIMING = re.compile(r"finished in \d+\.\d+s$")
+STAMP = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+Z")
+
+
+def normal(line):
+    """A line with the parts that change from run to run made the same."""
+    return STAMP.sub("TIME", TIMING.sub("finished in Ns", THREAD.sub(r"\1 (N)", line.rstrip())))
+
+
+output_lines = set()
+for p in out.glob("*.txt"):
+    output_lines.update(normal(line) for line in p.read_text().splitlines())
+
+blocks = re.findall(r"^( *)```(\w+)\n(.*?)^\1```$", chapter.read_text(), re.M | re.S)
+problems, counts = [], {"rust": 0, "toml": 0, "text": 0}
+for indent, kind, body in blocks:
+    body = "\n".join(line[len(indent):] for line in body.splitlines()) + "\n"
+    first = body.splitlines()[0] if body.strip() else ""
+    if first in allow or kind not in counts:
+        continue
+    counts[kind] += 1
+    indented = "".join("    " + line if line.strip() else line for line in body.splitlines(True))
+    if kind in ("rust", "toml") and not any(body.rstrip("\n") in source or indented.rstrip("\n") in source
+                                            for source in sources):
+        problems.append(f"{kind} block not in the replay or the step folder:\n{body}")
+    if kind == "text":
+        for line in body.splitlines():
+            if line.strip() and line != "..." and normal(line) not in output_lines:
+                problems.append(f"text line not in any output: {line!r}")
+
+print(f"checked {counts['rust']} rust, {counts['toml']} toml and {counts['text']} text blocks")
+for problem in problems:
+    print("PROBLEM:", problem)
+sys.exit(1 if problems else 0)

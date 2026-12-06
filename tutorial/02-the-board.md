@@ -258,7 +258,7 @@ thread 'board::tests::group_sizes_and_edges' (1126851) panicked at core/src/boar
 attempt to subtract with overflow
 ```
 
-For cell 0, `index - SIZE` is 0 minus 5. A `usize` can't be negative, so there's no right answer, and in a test build Rust panics rather than guess. An optimised build skips that check to save time, and the number wraps around to a huge `usize`, an index far past the end of the board. The `if` checks keep every subtraction at zero or above, so neither can happen. Put the check back before you go on.
+For cell 0, `index - SIZE` is 0 minus 5. A `usize` can't be negative, so there's no right answer, and in a test build Rust panics rather than guess. An optimized build skips that check to save time, and the number wraps around to a huge `usize`, an index far past the end of the board. The `if` checks keep every subtraction at zero or above, so neither can happen. Put the check back before you go on.
 
 </details>
 

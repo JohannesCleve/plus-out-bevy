@@ -1,0 +1,50 @@
+# Tools that check the tutorial
+
+These scripts make sure every command, output, step folder and picture in a chapter comes from a real run. They need Python 3 and the Rust toolchain that `rust-toolchain.toml` pins, and nothing else. Run them from the repository's root.
+
+## Check chapters
+
+```bash
+tutorial/tools/check.sh
+```
+
+`check.sh` checks every chapter. Give it chapter numbers, such as `tutorial/tools/check.sh 06`, to check only those. For each chapter it:
+
+1. checks the prose with `check_prose.py`;
+2. redraws the chapter's diagrams and compares them with `tutorial/images/`;
+3. replays the chapter, and fails when the reader's files differ from the step folder;
+4. checks the chapter's code blocks and outputs with `check_chapter.py`;
+5. compares the replay's pictures with `tutorial/images/`. A difference is only reported, because a screen with another scale factor draws other pixels.
+
+Chapter 1 has no replay. For it, `check.sh` runs the step folder's tests.
+
+Replays 05 and up run the game for a few seconds at a time, so windows open and close on the screen. Everything runs with Cargo offline, so the crates must already be in Cargo's cache. A build of the repo's own game puts them there. Outputs go to `target/tutorial-out/NN/`. Bevy's build for the replays is kept in `target/tutorial-replay/`, about 7 GB, so Bevy compiles only once. Delete it to time a reader's first build, which takes about 5 minutes.
+
+## What each file does
+
+- `replay_NN.py REPO OUT [--write-step]` replays chapter NN. It copies the previous chapter's step folder to `OUT/plus_out`, applies every snippet of the chapter in order, and runs every command the chapter runs. Each command's output goes to `OUT/NN-name.txt`. Most replays also keep the source files of each stage in `OUT/snapshots/`. With `--write-step` it writes the finished project to the chapter's step folder. Without it, it prints whether each file matches the step folder.
+- `check_chapter.py CHAPTER REPLAY OUT STEP [--allow FIRST_LINE ...]` checks that every `rust` and `toml` block of a chapter appears in the replay, the step folder or a snapshot, and that every line of a `text` block appears in an output. It treats timings, thread numbers and log times as equal. `--allow` skips blocks no replay can produce, such as a folder tree, by their first line. `check.sh` lists each chapter's allowed blocks.
+- `check_prose.py CHAPTER ...` finds em and en dashes, American spellings and -ise forms in the prose, outside code and links.
+- `make_diagrams_NN.py OUT_DIR` draws chapter NN's diagrams as SVG. The palette and fonts are in [STYLE.md](../STYLE.md).
+- `shot.rs` is a small Bevy plugin for pictures. A replay's `shoot()` copies it into the reader's game for one run. It makes the window 560 by 560 points, saves a screenshot after 8 seconds to the path in `SHOT_PATH`, and quits. It turns off the window's hit test, so the mouse pointer can't leave a hover effect in the picture.
+- `game-shot/run.sh OUT.png` takes chapter 1's picture of the finished game. It patches `game-shot/shot.rs` into `game/src/main.rs` for one release run at 800 by 807 points, then puts `main.rs` back as it was. It stops when a real save folder exists, so it never touches someone's progress. Every new player gets a seed of their own, so each run shows another board 1.
+- `pip/mood-sheet.html` holds Pip in all eight moods. `pip/split_moods.py SHEET OUT_DIR` cuts it into the `pip-<mood>.svg` files in `tutorial/images/`.
+
+## Write the replay for a new chapter
+
+Copy the newest replay and keep its helpers:
+
+- `edit(path, anchor, new)` puts new code after an anchor that occurs exactly once, or before it with `before=True`. `replace(path, old, new)` swaps text that occurs exactly once. Both stop the replay when the text isn't there, so a snippet that no longer fits fails loudly.
+- `run(name, *command)` runs a command in the work folder and saves its output.
+- `play(name, seconds)` runs the game for a few seconds and saves its log. `shoot(name)` saves a picture of the window to `OUT/name.png`.
+- `formatted()` asserts that `cargo fmt --check` passes, and `snapshot(name)` saves the sources of a stage.
+
+Then write the chapter's steps as edits, in the chapter's order:
+
+1. Keep each snippet as a string in the replay, written exactly as the chapter shows it, so `check_chapter.py` finds it.
+2. Run what the chapter runs, right where the chapter runs it. Use the saved outputs in the chapter.
+3. Replay each break-it-on-purpose experiment and each Make it yours answer too, and put the files back afterwards.
+4. Name every picture `NN-name`, so `check.sh` compares it with `tutorial/images/`. Copy a new picture into `tutorial/images/` by hand.
+5. Add the chapter's allowed blocks to `allowed()` in `check.sh`, if it has any.
+
+Run the replay with `--write-step` once the chapter is done, and then `check.sh NN`. Run it twice to be sure the pictures don't change between runs.

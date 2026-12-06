@@ -121,7 +121,7 @@ cargo 1.100.1 (3acc79c0c 2026-11-05)
 
 ## A workspace with one crate
 
-Rust code is organised in **crates**. A crate is one library or one program, and it's the unit `cargo` builds. Plus Out will have two crates:
+Rust code is organized in **crates**. A crate is one library or one program, and it's the unit `cargo` builds. Plus Out will have two crates:
 
 - `plus_out_core` holds the rules. It's a library, so other code uses it, and it has no program of its own to run.
 - `plus_out` is the game itself, built with Bevy. It arrives in chapter 5.
