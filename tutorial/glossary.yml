@@ -386,3 +386,33 @@ timer:
   chapter: 10
   kind: bevy
   means: "A clock that counts up to a set time. A system moves it on with `tick` and the time since the last frame, and `is_finished` says when it has run out."
+
+transform:
+  chapter: 11
+  kind: bevy
+  means: "A component that moves, scales or turns an entity after it's placed, and its children with it. A UI node's `UiTransform` changes how the node is drawn, not where the layout puts it."
+
+easing function:
+  chapter: 11
+  kind: cs
+  means: "A curve that takes how far along an animation is, from 0 to 1, and gives back how far along its change should be. `CubicOut` starts fast and slows down at the end."
+
+linear interpolation:
+  chapter: 11
+  kind: cs
+  means: "Finding the value a fraction `t` of the way from `a` to `b`, as `a + (b - a) * t`. A `t` of 0 gives `a`, and a `t` of 1 gives `b`."
+
+frame-rate independence:
+  chapter: 11
+  kind: cs
+  means: "An animation that takes the same time however fast the frames come, because it moves on by the time since the last frame, not by a fixed step each frame."
+
+Manhattan distance:
+  chapter: 11
+  kind: cs
+  means: "The number of steps between two cells of a grid when you may move only along rows and columns: the difference between their rows plus the difference between their columns."
+
+lifecycle event:
+  chapter: 11
+  kind: bevy
+  means: "An event Bevy triggers by itself when a component's life changes, such as `Add` when it's added to an entity. An observer of `Add<HintRing>` runs for every new hint ring."

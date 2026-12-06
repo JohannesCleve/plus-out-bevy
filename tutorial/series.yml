@@ -11,9 +11,6 @@ play: https://pocketstarlabs.com/plus-out/play/
 # title, part and description into the new chapter's front matter and delete
 # its entry here.
 coming:
-  - title: Animation
-    part: Polish
-    description: Animate taps, new boards, the hint and the banner.
   - title: Sound
     part: Polish
     description: Play a sound for every tap, new board and new tier, made by the game itself.

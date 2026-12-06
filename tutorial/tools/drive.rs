@@ -8,6 +8,9 @@
 //! `3 key KeyU`, `4 shot press`, `5 quit`. Positions are in points from the
 //! window's top left. `key KeyU` presses and releases the U key in one frame,
 //! and `shot press` saves SHOT_DIR/press.png.
+//! With FRAME, such as `0.0166667`, every frame moves the game's clock on by
+//! that many seconds, however long it really took. Steps then fall on the
+//! same frames each run, and pictures of moving things come out the same.
 //! The real mouse can't reach the window, so it never gets in the way.
 
 use bevy::camera::RenderTarget;
@@ -16,9 +19,17 @@ use bevy::input::keyboard::{Key, KeyboardInput, NativeKey};
 use bevy::picking::pointer::{Location, PointerAction, PointerButton, PointerId, PointerInput};
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
+use bevy::time::TimeUpdateStrategy;
 use bevy::window::{CursorOptions, PrimaryWindow, WindowRef};
+use std::time::Duration;
 
 pub fn plugin(app: &mut App) {
+    if let Ok(frame) = std::env::var("FRAME") {
+        let seconds: f64 = frame.parse().expect("FRAME in seconds");
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(
+            seconds,
+        )));
+    }
     app.add_systems(Startup, size_window)
         .add_systems(First, drive.in_set(bevy::picking::PickingSystems::Input));
 }
