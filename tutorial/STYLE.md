@@ -93,7 +93,7 @@ A chapter takes a reader 25 to 60 minutes. Put your estimate in `minutes`.
 ## Code and output
 
 - Every command and every output is real. It comes from the chapter's replay, which applies the chapter's code in order and runs its commands. Nothing is typed by hand.
-- A `bash` block is what to type. A `text` block is output. A `rust` or `toml` block is code.
+- A `bash` block is what to type. A `text` block is output. A `rust` or `toml` block is code, and so is an `html` block, a page, and an `sh` block, a shell script file.
 - A `text` block may leave lines out, and a line of three dots marks the gap. Every line it shows comes from a run. The replays write the work folder as `/path/to/plus_out`, so no output shows a real home folder.
 - A test may be shown without its module's indentation. Any other block is shown as it sits in the file.
 - Every snippet passes `cargo fmt --check`. Each step folder is a complete workspace that builds and passes its tests, and the replay writes it.

@@ -551,3 +551,43 @@ Local:
   chapter: 14
   kind: bevy
   means: "A system parameter that keeps a value of the system's own from one run to the next, such as the last text it saved."
+
+target:
+  chapter: 15
+  kind: rust
+  means: "The kind of system a build is for, named by a triple of processor, vendor and operating system, such as `aarch64-apple-darwin`. Cargo builds for your own computer unless `--target` names another."
+
+WebAssembly:
+  chapter: 15
+  kind: cs
+  means: "Compact code that browsers run beside JavaScript, close to the speed of native code. Rust builds it for the target `wasm32-unknown-unknown`."
+
+wasm-bindgen:
+  chapter: 15
+  kind: wasm-bindgen
+  means: "A crate and a tool that connect Rust built as WebAssembly to JavaScript. The tool writes the JavaScript side, and its version must match the crate's."
+
+conditional compilation:
+  chapter: 15
+  kind: rust
+  means: "Keeping code only in the builds where a condition holds, such as one target or one feature. `#[cfg(...)]` marks it in Rust, and `[target.'cfg(...)'.dependencies]` in `Cargo.toml`."
+
+localStorage:
+  chapter: 15
+  kind: cs
+  means: "The browser's place for a site's data: keys and values, both text, kept across reloads and restarts, with a store of its own for each origin."
+
+web-sys:
+  chapter: 15
+  kind: web-sys
+  means: "Rust functions for what the browser offers, such as its window and `localStorage`, each part behind a feature of the crate."
+
+link-time optimization:
+  chapter: 15
+  kind: rust
+  means: "Optimizing all of a program's crates together when they're linked, as one program, so that code nothing calls can go. `lto = \"fat\"` in a profile turns it on."
+
+static web host:
+  chapter: 15
+  kind: cs
+  means: "A web host that sends files exactly as they are, with no program running for the site. A folder of a page, a game and its assets needs nothing more."

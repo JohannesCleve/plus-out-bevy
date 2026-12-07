@@ -24,6 +24,7 @@ allowed() {
         04) printf '%s\n' "pub enum Option<T> {" ;;   # the standard library's own definition
         05) printf '%s\n' "plus_out/" ;;              # a folder tree
         06) printf '%s\n' "game/" ;;                  # a folder tree
+        15) printf '%s\n' "/// Returns the path to the directory used for application settings. This version" ;;  # Bevy's own source
     esac
 }
 

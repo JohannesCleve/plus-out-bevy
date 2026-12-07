@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plus Out</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b1530; overflow: hidden; }
+    #stage { width: 100vw; height: 100vh; }
+    canvas { display: block; outline: none; }
+  </style>
+</head>
+<body>
+  <div id="stage"><canvas id="bevy"></canvas></div>
+  <script>
+    // Browsers keep sound off until the player clicks or presses a key. The
+    // game opens its sound at startup, before that. So keep every audio
+    // context the page opens, and resume it on each click or key press.
+    const audioContexts = [];
+    const BrowserAudioContext = window.AudioContext;
+    window.AudioContext = class extends BrowserAudioContext {
+      constructor(...args) {
+        super(...args);
+        audioContexts.push(this);
+      }
+    };
+    const resumeAudio = () => {
+      for (const context of audioContexts) {
+        if (context.state !== "running") context.resume();
+      }
+    };
+    window.addEventListener("pointerdown", resumeAudio, true);
+    window.addEventListener("keydown", resumeAudio, true);
+  </script>
+  <script type="module">
+    import init from "./plus_out.js";
+
+    try {
+      await init();
+    } catch (error) {
+      // On the web, winit, the crate that gives Bevy its window, leaves the
+      // game's `main` with this error on purpose, and the game runs on. Any
+      // other error is a real one.
+      if (!String(error).includes("Using exceptions for control flow")) throw error;
+    }
+  </script>
+</body>
+</html>

@@ -1,12 +1,14 @@
 """Checks a tutorial chapter's code blocks against its replay.
 
-Every ```rust, ```toml and ```wgsl block must appear, as written or indented
-by four spaces (a test shown without its module), in one of the replay
-script's strings, in the step folder's files, or in the replay's snapshots of
-each stage. A ```wgsl block is shader code, from a .wesl file. Every line of a
-```text block must be a line of one of the replay's saved outputs, except a
-line of three dots, which marks lines left out. A ```json block may be laid
-out over many lines, but must hold the same data as one line of an output.
+Every ```rust, ```toml, ```wgsl, ```html and ```sh block must appear, as
+written or indented by four spaces (a test shown without its module), in one
+of the replay script's strings, in the step folder's files, or in the replay's
+snapshots of each stage. A ```wgsl block is shader code, from a .wesl file,
+and an ```sh block is a shell script file, where a ```bash block is a command
+to type. Every line of a ```text block must be a line of one of the replay's
+saved outputs, except a line of three dots, which marks lines left out. A
+```json block may be laid out over many lines, but must hold the same data as
+one line of an output.
 Blocks listed with --allow are skipped, by their first line.
 
 Usage: python3 -I check_chapter.py CHAPTER REPLAY_SCRIPT REPLAY_OUT STEP_DIR [--allow FIRST_LINE ...]
@@ -26,9 +28,9 @@ allow = sys.argv[sys.argv.index("--allow") + 1:] if "--allow" in sys.argv else [
 snippets = [node.value for node in ast.walk(ast.parse(script.read_text()))
             if isinstance(node, ast.Constant) and isinstance(node.value, str)]
 sources = snippets + [p.read_text() for p in step.rglob("*")
-                      if p.suffix in (".rs", ".toml", ".wesl") and "target" not in p.parts]
+                      if p.suffix in (".rs", ".toml", ".wesl", ".html", ".sh") and "target" not in p.parts]
 # Replays that keep snapshots of each stage's files.
-sources += [p.read_text() for p in out.glob("snapshots/*/*") if p.suffix in (".rs", ".wesl")]
+sources += [p.read_text() for p in out.glob("snapshots/*/*") if p.suffix in (".rs", ".wesl", ".html", ".sh")]
 THREAD = re.compile(r"^(thread '[^']+') \(\d+\)")
 TIMING = re.compile(r"finished in \d+\.\d+s$")
 BUILD_TIME = re.compile(r"(target\(s\) in )[\dm. ]+s$")
@@ -56,7 +58,8 @@ def as_json(line):
 output_json = [as_json(line) for line in output_lines if line.startswith("{")]
 
 blocks = re.findall(r"^( *)```(\w+)\n(.*?)^\1```$", chapter.read_text(), re.M | re.S)
-problems, counts = [], {"rust": 0, "toml": 0, "wgsl": 0, "text": 0, "json": 0}
+problems, counts = [], {"rust": 0, "toml": 0, "wgsl": 0, "html": 0, "sh": 0, "text": 0, "json": 0}
+CODE = ("rust", "toml", "wgsl", "html", "sh")
 for indent, kind, body in blocks:
     body = "\n".join(line[len(indent):] for line in body.splitlines()) + "\n"
     first = body.splitlines()[0] if body.strip() else ""
@@ -64,8 +67,8 @@ for indent, kind, body in blocks:
         continue
     counts[kind] += 1
     indented = "".join("    " + line if line.strip() else line for line in body.splitlines(True))
-    if kind in ("rust", "toml", "wgsl") and not any(body.rstrip("\n") in source or indented.rstrip("\n") in source
-                                            for source in sources):
+    if kind in CODE and not any(body.rstrip("\n") in source or indented.rstrip("\n") in source
+                                for source in sources):
         problems.append(f"{kind} block not in the replay or the step folder:\n{body}")
     if kind == "text":
         for line in body.splitlines():
@@ -74,9 +77,8 @@ for indent, kind, body in blocks:
     if kind == "json" and as_json(body) not in output_json:
         problems.append(f"json block not the data of any output line:\n{body}")
 
-shader = f", {counts['wgsl']} wgsl" if counts["wgsl"] else ""
-data = f", {counts['json']} json" if counts["json"] else ""
-print(f"checked {counts['rust']} rust, {counts['toml']} toml{shader}{data} and {counts['text']} text blocks")
+others = "".join(f", {counts[kind]} {kind}" for kind in ("wgsl", "html", "sh", "json") if counts[kind])
+print(f"checked {counts['rust']} rust, {counts['toml']} toml{others} and {counts['text']} text blocks")
 for problem in problems:
     print("PROBLEM:", problem)
 sys.exit(1 if problems else 0)
