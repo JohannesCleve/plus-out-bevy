@@ -11,6 +11,7 @@ The chapters of the tutorial series, written in Markdown. The site at johannescl
 - `images/` holds the pictures. `pip-<mood>.svg` are Pip's eight moods. A picture that belongs to one chapter starts with that chapter's number, such as `01-cell-index.svg`.
 - [STYLE.md](STYLE.md) says how a chapter is written: Pip's voice, the shape of a chapter, terms, code and pictures.
 - [tools/](tools/README.md) holds the scripts that replay each chapter and check it against real runs.
+- [MIGRATION.md](../MIGRATION.md), in the repository's root, says how the series moves to a new Bevy version.
 
 The site only reads the numbered chapters, `series.yml`, `glossary.yml` and `images/`.
 

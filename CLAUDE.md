@@ -17,10 +17,14 @@ Read these before you write or change a chapter:
 
 Then read the newest chapter in full. Its voice is the one to match.
 
+## Moving to a new Bevy version
+
+The series always follows the newest Bevy release. When a new one comes out, follow [MIGRATION.md](MIGRATION.md). It moves the game, every chapter, every step folder and every picture to the new version together, on a branch.
+
 ## Rules
 
 - Never write Bevy code from memory. Bevy changes its API every few months. Check every name against the version in use, in the tagged examples and crate sources under `~/.cargo/registry/src/*/bevy-<version>/` and `bevy_*-<version>/`. The same goes for Rust, Cargo and Astro.
-- Write one tutorial chapter per go-ahead. The owner reads and tests each chapter before the next one is written.
+- Write one tutorial chapter per go-ahead. The owner reads and tests each chapter before the next one is written. A move to a new Bevy version is the one exception: it takes one go-ahead for the whole series.
 - Commit locally when the work is done. A push needs the owner's yes every time, and so does a redeploy of the site.
 - Ask before downloading anything. The replays run Cargo offline.
 - Commits use Conventional Commits, such as `docs(tutorial): add chapter 6, where the reader draws the board with Bevy's UI`, with a body that says why. The author is the GitHub noreply address the existing commits use.
