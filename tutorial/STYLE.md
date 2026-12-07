@@ -78,7 +78,7 @@ Every chapter follows this order. Start a new chapter from a copy of the newest 
 13. The step link: "The finished code for this chapter is in [`steps/NN-name`](https://github.com/JohannesCleve/plus-out-bevy/tree/main/tutorial/steps/NN-name). If something behaves differently on your machine, compare your files with those."
 14. Pip, wink: what is still missing, and what the next chapter makes of it.
 
-A chapter takes a reader 25 to 60 minutes. Put your estimate in `minutes`.
+A chapter takes a reader 25 to 60 minutes. Put your estimate in `minutes`. Chapter 13 is the one exception at 75 minutes: a shader needs more explaining than Rust code, and its code can't be cut without changing chapters 14 and 15. Keep its estimate honest rather than trimming it to fit.
 
 ## Terms and depth
 
