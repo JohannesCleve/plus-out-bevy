@@ -182,7 +182,7 @@ The site has no place to show this note yet. Before the first move, give it one 
 
 ## Other repositories
 
-Every other series lives in its own repository, with its own copy of this guide. They move in the same pass, and so does the site's own Bevy guide, How Bevy thinks, so the site shows one Bevy version everywhere. Its example code is in the site's repository, in `guides/how-bevy-thinks`, and the Guides section of the site's README says how to move it.
+Every other series lives in its own repository, with its own copy of this guide. They move in the same pass, and so do the site's own guides, How Bevy thinks and Rust for Bevy, so the site shows one Bevy and one Rust version everywhere. Their example code is in the site's repository, under `guides/`, and the Guides section of the site's README says how to move them.
 
 ## When something goes wrong
 
