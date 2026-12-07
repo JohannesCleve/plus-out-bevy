@@ -188,6 +188,15 @@ Those are a lot of new words at once. They all come from the way Bevy organizes 
 
 All of these together live in the world, which the app owns. `commands.spawn(Camera2d)` doesn't add the camera to the world straight away. `Commands` collects changes like this one, and Bevy applies them after the system has finished. That way many systems can run at the same time without getting in each other's way.
 
+<details class="deeper">
+<summary>Go deeper: why does Bevy organize a game this way?</summary>
+
+A game has many things that are alike, such as the 25 tiles this game will have, and behaviour that cuts across kinds of thing, such as everything that fades. ECS keeps the game's data like a table, with a row for each entity and a column for each component, and keeps the code in plain functions. A thing is whatever components it has, so giving it a new behaviour means adding a component, not changing a class. And because each system says what it reads and what it changes, Bevy can run systems side by side.
+
+The guide [How Bevy thinks](https://johannescleve.com/guides/how-bevy-thinks/#entities-components-and-systems) explains these ideas in more depth, with a small game of its own. This series meets most of them, one chapter at a time.
+
+</details>
+
 Run `cargo run` again. The window opens at its new size, with the title Plus Out, and filled with the game's navy. The log says so too:
 
 ```text

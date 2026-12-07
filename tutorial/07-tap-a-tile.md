@@ -143,6 +143,15 @@ The digit is only there to be read, so let picking look through it. In `board.rs
 2026-12-06T11:33:31.866249Z  INFO plus_out::input: clicked tile 9
 ```
 
+<details class="deeper">
+<summary>Go deeper: observers, and the other ways parts of a game talk</summary>
+
+An observer is a system too. It takes the same parameters, such as `Res` and `Query`, but it runs when its event is triggered, instead of once a frame on a schedule. Bevy has two more ways for parts of a game to talk. Most of the time, one system changes shared data and another reads it, as `paint_tiles` reads `Game`. And a system can write a Bevy `Message`, which other systems read the next time they run.
+
+The guide How Bevy thinks compares the three, and says when to pick which, in [How the parts talk](https://johannescleve.com/guides/how-bevy-thinks/#how-the-parts-talk).
+
+</details>
+
 ## Taps change the board
 
 A click on a tile should tap its cell. But only `game.rs` can change the session, as chapter 6 made sure. So `input.rs` won't tap the cell itself. It asks for a tap, and `game.rs` carries it out.

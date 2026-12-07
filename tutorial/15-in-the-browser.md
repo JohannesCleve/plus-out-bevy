@@ -745,6 +745,8 @@ Two small challenges to try on your own. This is the last chapter, so the game w
 
 The finished code for this chapter is in [`steps/15-in-the-browser`](https://github.com/JohannesCleve/plus-out-bevy/tree/main/tutorial/steps/15-in-the-browser). If something behaves differently on your machine, compare your files with those.
 
+For the ideas behind everything you built, read the guide [How Bevy thinks](https://johannescleve.com/guides/how-bevy-thinks/). It explains why Bevy works the way it does, from entities and systems to the world that draws, with a small game of its own.
+
 > ![Pip, wink](images/pip-wink.svg)
 >
 > **Pip:** That's the whole game, from an empty folder to a page anyone can open! The finished game in the repository has a few more touches, such as a board of its own for each new player. Now it's your game: change a rule, add a tile, and share the link.

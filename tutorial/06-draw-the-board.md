@@ -370,6 +370,15 @@ That's board 1, straight from the rules: 2s and 3s down the right side, and ever
 
 Because the board is going to change. The tiles keep no copy of it. Each one knows only which cell it shows, and `paint_tiles` reads the value from the rules. The rules are the **single source of truth**: everything on the screen is worked out from them, so the screen and the rules can never disagree. In chapter 7 a tap changes the session, `Game` counts as changed, and `paint_tiles` paints the tiles again. No other code has to know about it.
 
+<details class="deeper">
+<summary>Go deeper: why do & and &mut matter to Bevy?</summary>
+
+They're promises. Before a schedule runs for the first time, Bevy reads the parameters of all its systems: `&` and `&mut` in each query, and `Res` and `ResMut` for each resource. Two systems where neither changes anything the other uses can then run at the same time, on different cores of your processor. Otherwise Bevy runs them one after the other. It's Rust's borrowing rule, applied between systems.
+
+Queries are fast too, because entities with the same components share a table, with each component's values side by side in memory. The guide How Bevy thinks explains both, in [Why it's fast, and why it's safe](https://johannescleve.com/guides/how-bevy-thinks/#why-its-fast-and-why-its-safe).
+
+</details>
+
 ## The game's colours
 
 On plain cream tiles you have to read every number to see the board. In the finished game an empty cell is a dark socket, and each other value has a colour of its own. First, add the three new colours to `theme.rs`, below `CREAM`:

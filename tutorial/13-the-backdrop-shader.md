@@ -1236,6 +1236,8 @@ If you swapped two fields in only one of the structs, the sizes would still matc
 
 To write more shaders of your own, [The Book of Shaders](https://thebookofshaders.com/) is a gentle start, and Bevy's example [`shader_material_2d.rs`](https://github.com/bevyengine/bevy/blob/v0.20.1/examples/shader/shader_material_2d.rs) shows a 2D material that also reads a picture. Inigo Quilez lists [distance functions for many 2D shapes](https://iquilezles.org/articles/distfunctions2d/), with the plus among them as a cross.
 
+Your systems never reach the graphics card themselves. Each frame, Bevy copies what drawing needs, including the values of the backdrop's material, into a second world that only draws, and draws the frame from that copy. The guide How Bevy thinks explains why, in [The game and its drawing](https://johannescleve.com/guides/how-bevy-thinks/#the-game-and-its-drawing).
+
 </details>
 
 ## Tidy up
