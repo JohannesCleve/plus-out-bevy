@@ -184,6 +184,8 @@ The site has no place to show this note yet. Before the first move, give it one 
 
 Every other series lives in its own repository, with its own copy of this guide. They move in the same pass, and so do the site's own guides, How Bevy thinks and Rust for Bevy, so the site shows one Bevy and one Rust version everywhere. Their example code is in the site's repository, under `guides/`, and the Guides section of the site's README says how to move them.
 
+Pip's challenges move in the same pass too. Their starter code is in the public repository pips-challenges, one workspace with one Rust and one Bevy version, and their solutions are in the site's repository, under `challenges/`. The Challenges section of the site's README says how to move them, and `npm run check-challenges` checks them all.
+
 ## When something goes wrong
 
 - A replay stops because Cargo can't find a crate offline. Cargo's cache is missing it, for example because a disk cleaner emptied `~/.cargo/registry`. With the owner's yes, run `cargo fetch` again.
