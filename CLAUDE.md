@@ -7,8 +7,6 @@ Plus Out is a puzzle game, ported here to Bevy. This repository holds the game a
 - `tutorial/` is the series: one Markdown chapter per file, the reader's project after each chapter in `tutorial/steps/`, and the tools that check it all. The site johannescleve.com reads the chapters from this folder.
 - `prototype/` is ignored scratch work and never part of the game.
 
-The site's own repository, johannescleve-com, also holds Pip's challenges, three a week, with their starter code in the public repo pips-challenges. Its CLAUDE.md and the Challenges section of its README say how to write one.
-
 ## Writing the tutorial
 
 Read these before you write or change a chapter:
