@@ -7,7 +7,7 @@ endsWith: A game you build for the browser with one script, that saves in the br
 minutes: 55
 rust: 1.100.1
 bevy: 0.20.1
-checked: 2026-12-06
+checked: 2026-12-09
 step: steps/15-in-the-browser
 ---
 
@@ -605,7 +605,7 @@ gzip -9 --stdout game/web/dist/plus_out_bg.wasm | wc -c
 ```
 
 ```text
- 5833701
+ 5833949
 ```
 
 `--stdout` writes the compressed file to the screen instead of a file, and `wc -c` counts its bytes. That's about 5.6 MB, the size a player downloads from a host that compresses with gzip.
