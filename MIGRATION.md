@@ -124,17 +124,24 @@ Each replay starts from the previous chapter's step folder, so the chapters move
    python3 -I tutorial/tools/replay_NN.py "$PWD" "$PWD/target/tutorial-out/NN" --write-step
    ```
 
-4. Copy the new outputs from `target/tutorial-out/NN/` into the chapter's `text` blocks. Compiler messages and Bevy's log lines often change between versions, even where the code didn't.
-5. Look at every picture the replay took. Where one changed, copy it into `tutorial/images/`, and check that its alt text still describes it. Keep the screen unlocked while a replay runs, or its pictures come out black.
-6. Check every fact the chapter states about Bevy against the new sources, not only its code. No tool checks a sentence such as "a resource that was just added counts as changed".
-7. Set `bevy`, `rust` and `checked` in the front matter.
-8. Run the chapter's checks twice, so a picture that changes between runs shows up:
+4. Write the experiments' patches again, so they move with the step folder. Each patch in `tutorial/experiments/` is the change an experiment asks for, and the site applies it to the step to play the experiment in the page:
+
+   ```bash
+   python3 -I tutorial/tools/make_experiments.py "$PWD"
+   ```
+
+   The script makes each patch from the step folder as it is now. When it stops because an edit's text isn't in the step folder any more, change that edit in `make_experiments.py` the way the chapter's experiment changed. When an experiment no longer builds with its change, or no longer needs one, take it out of the script's list.
+5. Copy the new outputs from `target/tutorial-out/NN/` into the chapter's `text` blocks. Compiler messages and Bevy's log lines often change between versions, even where the code didn't.
+6. Look at every picture the replay took. Where one changed, copy it into `tutorial/images/`, and check that its alt text still describes it. Keep the screen unlocked while a replay runs, or its pictures come out black.
+7. Check every fact the chapter states about Bevy against the new sources, not only its code. No tool checks a sentence such as "a resource that was just added counts as changed".
+8. Set `bevy`, `rust` and `checked` in the front matter.
+9. Run the chapter's checks twice, so a picture that changes between runs shows up. They also check that each experiment's patch still applies to the step:
 
    ```bash
    tutorial/tools/check.sh NN
    ```
 
-9. Commit, such as `docs(tutorial): move chapter 6 to Bevy 0.21`.
+10. Commit, such as `docs(tutorial): move chapter 6 to Bevy 0.21`.
 
 When a type or function a chapter teaches is renamed, rename its entry in `tutorial/glossary.yml` too. The site's build fails when a chapter stops writing one of its glossary terms in bold. When the finished game changes shape, update the list of what earlier chapters left for later in [tutorial/README.md](tutorial/README.md).
 
@@ -146,14 +153,20 @@ When a type or function a chapter teaches is renamed, rename its entry in `tutor
    tutorial/tools/check.sh
    ```
 
-2. Check that every chapter names the same versions. Each command prints one line:
+2. Build each step with each of its experiments' changes, offline and locked. The script names every one that doesn't build:
+
+   ```bash
+   python3 -I tutorial/tools/make_experiments.py "$PWD" --build "$PWD/target/experiments"
+   ```
+
+3. Check that every chapter names the same versions. Each command prints one line:
 
    ```bash
    grep -h '^bevy:' tutorial/[0-9]*.md | sort -u
    grep -h '^rust:' tutorial/[0-9]*.md | sort -u
    ```
 
-3. Build the site with this branch checked out. In the site's checkout, `npm run build` reads the chapters straight from this folder, and checks every glossary term and link.
+4. Build the site with this branch checked out. In the site's checkout, `npm run build` reads the chapters straight from this folder, and checks every glossary term and link.
 
 ## 8. Tell readers what changed
 
