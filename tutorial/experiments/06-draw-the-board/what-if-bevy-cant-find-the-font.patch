@@ -1,0 +1,15 @@
+Step 6 with the wrong file name for the font
+
+diff --git a/game/src/board.rs b/game/src/board.rs
+index 4da44a6..b9b3350 100644
+--- a/game/src/board.rs
++++ b/game/src/board.rs
+@@ -71,7 +71,7 @@ fn spawn_board(
+     page: Single<Entity, With<Page>>,
+     asset_server: Res<AssetServer>,
+ ) {
+-    let font: Handle<Font> = asset_server.load("fonts/Fredoka-Variable.ttf");
++    let font: Handle<Font> = asset_server.load("fonts/Fredoka.ttf");
+     let board = commands
+         .spawn((
+             Node {

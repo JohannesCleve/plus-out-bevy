@@ -1,0 +1,15 @@
+Step 10 without init_state
+
+diff --git a/game/src/screens.rs b/game/src/screens.rs
+index 0abf6b4..5017471 100644
+--- a/game/src/screens.rs
++++ b/game/src/screens.rs
+@@ -21,7 +21,7 @@ pub enum Screen {
+ pub struct GoTo(pub Screen);
+ 
+ pub fn plugin(app: &mut App) {
+-    app.init_state::<Screen>()
++    app
+         .add_observer(go_to)
+         .add_observer(play_after_deal)
+         .add_systems(Update, press_key);

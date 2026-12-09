@@ -1,0 +1,28 @@
+Step 10 with set, and tiers of three boards
+
+diff --git a/core/src/tier.rs b/core/src/tier.rs
+index ab4f8da..e611e51 100644
+--- a/core/src/tier.rs
++++ b/core/src/tier.rs
+@@ -1,7 +1,7 @@
+ use std::ops::RangeInclusive;
+ 
+ /// How many boards make up one tier.
+-pub const BOARDS_PER_TIER: u32 = 15;
++pub const BOARDS_PER_TIER: u32 = 3;
+ 
+ /// The names of the first ten tiers, from calm to intense.
+ const NAMES: [&str; 10] = [
+diff --git a/game/src/screens.rs b/game/src/screens.rs
+index 0abf6b4..c2a54dd 100644
+--- a/game/src/screens.rs
++++ b/game/src/screens.rs
+@@ -36,7 +36,7 @@ fn go_to(click: On<Activate>, buttons: Query<&GoTo>, mut next: ResMut<NextState<
+ 
+ /// A board chosen on the boards screen closes it.
+ fn play_after_deal(_dealt: On<Dealt>, mut next: ResMut<NextState<Screen>>) {
+-    next.set_if_different(Screen::Playing);
++    next.set(Screen::Playing);
+ }
+ 
+ /// B goes back and forth between the two screens. Escape closes the boards

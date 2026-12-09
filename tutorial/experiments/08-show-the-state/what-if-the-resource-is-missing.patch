@@ -1,0 +1,15 @@
+Step 8 without theme::plugin
+
+diff --git a/game/src/main.rs b/game/src/main.rs
+index 0533703..8879d72 100644
+--- a/game/src/main.rs
++++ b/game/src/main.rs
+@@ -18,7 +18,7 @@ fn main() {
+             ..default()
+         }))
+         .insert_resource(ClearColor(theme::NAVY))
+-        .add_plugins((theme::plugin, page::plugin, game::plugin, board::plugin))
++        .add_plugins((page::plugin, game::plugin, board::plugin))
+         .add_plugins(input::plugin)
+         .add_plugins(hud::plugin)
+         .add_systems(Startup, spawn_camera)

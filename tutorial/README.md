@@ -8,12 +8,13 @@ The chapters of the tutorial series, written in Markdown. The site at johannescl
 - `steps/` holds the reader's project as it stands at the end of each chapter, in a folder named like the chapter, such as `steps/01-set-up/`. Every step folder is a complete workspace that builds and passes its tests on its own.
 - `series.yml` is what the site says about the series as a whole: its title, a one-line summary, its tags, the address of the finished game, and the chapters still to come.
 - `glossary.yml` lists every term the series explains, with the chapter that explains it. Terms for chapters not written yet are in it too, so no chapter forgets one.
+- `experiments/` holds the change each experiment asks for, so Pocketstar Labs, the new site, can play the experiment in the page. An experiment is a `###` question where Pip asks the reader to change the code. `experiments/07-tap-a-tile/why-does-click_tile-check-for-a-tile.patch` is the change for the heading "Why does click_tile check for a tile?" in chapter 7: a label for the page on the first line, then a `git diff` against the chapter's step folder. Only an experiment whose changed step still builds has one. [tools/make_experiments.py](tools/make_experiments.py) writes them all.
 - `images/` holds the pictures. `pip-<mood>.svg` are Pip's eight moods. A picture that belongs to one chapter starts with that chapter's number, such as `01-cell-index.svg`.
 - [STYLE.md](STYLE.md) says how a chapter is written: Pip's voice, the shape of a chapter, terms, code and pictures.
 - [tools/](tools/README.md) holds the scripts that replay each chapter and check it against real runs.
 - [MIGRATION.md](../MIGRATION.md), in the repository's root, says how the series moves to a new Bevy version.
 
-The site only reads the numbered chapters, `series.yml`, `glossary.yml` and `images/`.
+johannescleve.com only reads the numbered chapters, `series.yml`, `glossary.yml` and `images/`. Pocketstar Labs also reads `experiments/`.
 
 ## Front matter
 
