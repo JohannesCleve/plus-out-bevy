@@ -50,25 +50,6 @@ check_chapter() {
         done
     fi
 
-    # Each experiment's patch must name a heading of the chapter and still apply
-    # to the step. Run from the root, git apply skips nothing.
-    local ids
-    ids="$(sed -n 's/^### //p' "$chapter" | tr 'A-Z ' 'a-z-' | tr -cd 'a-z0-9_\n-')"
-    for patch in "$TUTORIAL/experiments/$(basename "$chapter" .md)"/*.patch; do
-        [ -e "$patch" ] || continue
-        local id
-        id="$(basename "$patch" .patch)"
-        if ! grep -qxF "$id" <<< "$ids"; then
-            echo "FAIL no heading with the id of experiments/$(basename "$chapter" .md)/$id.patch"
-            ok=1
-        elif git -C "$ROOT" apply --check --directory="tutorial/$(sed -n 's/^step: //p' "$chapter")" "$patch"; then
-            echo "experiment applies: $id"
-        else
-            echo "FAIL experiment no longer applies: $id"
-            ok=1
-        fi
-    done
-
     if [ ! -e "$HERE/replay_$nn.py" ]; then
         echo "no replay, so running the step folder's tests"
         if (cd "$step" && CARGO_TARGET_DIR="$out/target" cargo test -q > "$out/test.txt" 2>&1); then

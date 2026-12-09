@@ -12,10 +12,9 @@ tutorial/tools/check.sh
 
 1. checks the prose with `check_prose.py`;
 2. redraws the chapter's diagrams and compares them with `tutorial/images/`;
-3. checks that each of the chapter's patches in `tutorial/experiments/` is named after one of its headings and still applies to its step folder, with `git apply --check`;
-4. replays the chapter, and fails when the reader's files differ from the step folder;
-5. checks the chapter's code blocks and outputs with `check_chapter.py`;
-6. compares the replay's pictures with `tutorial/images/`. A difference is only reported, because a screen with another scale factor draws other pixels. A picture that comes out all black means the game's window drew no frames at that moment, for example while it was hidden. Run the check again.
+3. replays the chapter, and fails when the reader's files differ from the step folder;
+4. checks the chapter's code blocks and outputs with `check_chapter.py`;
+5. compares the replay's pictures with `tutorial/images/`. A difference is only reported, because a screen with another scale factor draws other pixels. A picture that comes out all black means the game's window drew no frames at that moment, for example while it was hidden. Run the check again.
 
 Chapter 1 has no replay. For it, `check.sh` runs the step folder's tests.
 
@@ -26,7 +25,6 @@ Replays 05 and up run the game for a few seconds at a time, so windows open and 
 - `replay_NN.py REPO OUT [--write-step]` replays chapter NN. It copies the previous chapter's step folder to `OUT/plus_out`, applies every snippet of the chapter in order, and runs every command the chapter runs. Each command's output goes to `OUT/NN-name.txt`. Most replays also keep the source files of each stage in `OUT/snapshots/`. With `--write-step` it writes the finished project to the chapter's step folder. Without it, it prints whether each file matches the step folder.
 - `check_chapter.py CHAPTER REPLAY OUT STEP [--allow FIRST_LINE ...]` checks that every `rust`, `toml`, `wgsl`, `html` and `sh` block of a chapter appears in one of the replay's strings, the step folder or a snapshot, that every line of a `text` block appears in an output, and that every `json` block holds the same data as one line of an output, however it's laid out. It treats timings, thread numbers and log times as equal. `--allow` skips blocks no replay can produce, such as a folder tree, by their first line. `check.sh` lists each chapter's allowed blocks.
 - `check_prose.py CHAPTER ...` finds em and en dashes, American spellings and -ise forms in the prose, outside code and links.
-- `make_experiments.py REPO [--build OUT]` writes the patches in `tutorial/experiments/`. Its list names each experiment whose change still builds, with the label the page shows and the edits the experiment asks for. It makes the edits in a copy of the step folder, writes `git diff` with the label above it, and deletes the patches of experiments no longer in the list. With `--build OUT`, it also builds each changed copy in `OUT`, offline and locked, in the replays' build folder.
 - `make_diagrams_NN.py OUT_DIR` draws chapter NN's diagrams as SVG. The palette and fonts are in [STYLE.md](../STYLE.md).
 - `shot.rs` is a small Bevy plugin for pictures. A replay's `shoot()` copies it into the reader's game for one run. It makes the window 560 by 560 points, saves a screenshot after 8 seconds to the path in `SHOT_PATH`, and quits. It turns off the window's hit test, so the mouse pointer can't leave a hover effect in the picture.
 - `drive.rs` is a virtual mouse for the replays from chapter 7 on. A replay's `play()` copies it into the reader's game for one run. It makes the window 560 by 560 points, or the size in `WINDOW`, such as `560x680` for the taller page of chapter 8, `560x760` for the row of buttons in chapter 9 `560x820` for the top bar of chapter 10, or `960x820` to show chapter 13's backdrop beside the page, and follows the script in `DRIVE`: each move, press and release goes through Bevy's real picking, one step per frame. A `key KeyU` step presses and releases a key in one frame. `drive.rs` knows only the keys the chapters use, such as `KeyB`, `KeyM` and `Escape`, and stops at any other. A `shot NAME` step saves a picture to `SHOT_DIR/NAME.png`. With `FRAME`, such as `0.0166667`, every frame moves the game's clock on by exactly that many seconds, however long the frame really took. Steps then fall on the same frames in every run, so a picture of something moving, as in chapter 11, shows the same moment each time. The real mouse can't reach the window.
@@ -52,6 +50,5 @@ Then write the chapter's steps as edits, in the chapter's order:
 3. Replay each break-it-on-purpose experiment and each Make it yours answer too, and put the files back afterwards.
 4. Name every picture `NN-name`, so `check.sh` compares it with `tutorial/images/`. Copy a new picture into `tutorial/images/` by hand.
 5. Add the chapter's allowed blocks to `allowed()` in `check.sh`, if it has any.
-6. Add each experiment whose changed step still builds to the list in `make_experiments.py`. Leave out experiments about a compile error, and ones that need no change.
 
-Run the replay with `--write-step` once the chapter is done, then `make_experiments.py`, and then `check.sh NN`. Run it twice to be sure the pictures don't change between runs.
+Run the replay with `--write-step` once the chapter is done, and then `check.sh NN`. Run it twice to be sure the pictures don't change between runs.

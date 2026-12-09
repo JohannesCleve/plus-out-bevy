@@ -36,7 +36,7 @@ git tag bevy-0.20.1
 git switch -c bevy-0.21.0
 ```
 
-The tag keeps the old version's chapters and step folders on GitHub, for readers who started on it. The site makes an edition of each `bevy-*` tag, and keeps the readers who started on that version there. While `main` still names the tag's own version, as it does until the move is merged, the site skips the tag, so this tag is all the site needs.
+The tag keeps the old version's chapters and step folders on GitHub, for readers who started on it.
 
 Then list every place the old version numbers are written, so none is forgotten:
 
@@ -124,24 +124,17 @@ Each replay starts from the previous chapter's step folder, so the chapters move
    python3 -I tutorial/tools/replay_NN.py "$PWD" "$PWD/target/tutorial-out/NN" --write-step
    ```
 
-4. Write the experiments' patches again, so they move with the step folder. Each patch in `tutorial/experiments/` is the change an experiment asks for, and the site applies it to the step to play the experiment in the page:
-
-   ```bash
-   python3 -I tutorial/tools/make_experiments.py "$PWD"
-   ```
-
-   The script makes each patch from the step folder as it is now. When it stops because an edit's text isn't in the step folder any more, change that edit in `make_experiments.py` the way the chapter's experiment changed. When an experiment no longer builds with its change, or no longer needs one, take it out of the script's list.
-5. Copy the new outputs from `target/tutorial-out/NN/` into the chapter's `text` blocks. Compiler messages and Bevy's log lines often change between versions, even where the code didn't.
-6. Look at every picture the replay took. Where one changed, copy it into `tutorial/images/`, and check that its alt text still describes it. Keep the screen unlocked while a replay runs, or its pictures come out black.
-7. Check every fact the chapter states about Bevy against the new sources, not only its code. No tool checks a sentence such as "a resource that was just added counts as changed".
-8. Set `bevy`, `rust` and `checked` in the front matter.
-9. Run the chapter's checks twice, so a picture that changes between runs shows up. They also check that each experiment's patch still applies to the step:
+4. Copy the new outputs from `target/tutorial-out/NN/` into the chapter's `text` blocks. Compiler messages and Bevy's log lines often change between versions, even where the code didn't.
+5. Look at every picture the replay took. Where one changed, copy it into `tutorial/images/`, and check that its alt text still describes it. Keep the screen unlocked while a replay runs, or its pictures come out black.
+6. Check every fact the chapter states about Bevy against the new sources, not only its code. No tool checks a sentence such as "a resource that was just added counts as changed".
+7. Set `bevy`, `rust` and `checked` in the front matter.
+8. Run the chapter's checks twice, so a picture that changes between runs shows up:
 
    ```bash
    tutorial/tools/check.sh NN
    ```
 
-10. Commit, such as `docs(tutorial): move chapter 6 to Bevy 0.21`.
+9. Commit, such as `docs(tutorial): move chapter 6 to Bevy 0.21`.
 
 When a type or function a chapter teaches is renamed, rename its entry in `tutorial/glossary.yml` too. The site's build fails when a chapter stops writing one of its glossary terms in bold. When the finished game changes shape, update the list of what earlier chapters left for later in [tutorial/README.md](tutorial/README.md).
 
@@ -153,42 +146,20 @@ When a type or function a chapter teaches is renamed, rename its entry in `tutor
    tutorial/tools/check.sh
    ```
 
-2. Build each step with each of its experiments' changes, offline and locked. The script names every one that doesn't build:
-
-   ```bash
-   python3 -I tutorial/tools/make_experiments.py "$PWD" --build "$PWD/target/experiments"
-   ```
-
-3. Check that every chapter names the same versions. Each command prints one line:
+2. Check that every chapter names the same versions. Each command prints one line:
 
    ```bash
    grep -h '^bevy:' tutorial/[0-9]*.md | sort -u
    grep -h '^rust:' tutorial/[0-9]*.md | sort -u
    ```
 
-4. Build the site with this branch checked out. In the site's checkout, `npm run build` reads the chapters straight from this folder, and checks every glossary term and link.
+3. Build the site with this branch checked out. In the site's checkout, `npm run build` reads the chapters straight from this folder, and checks every glossary term and link.
 
 ## 8. Tell readers what changed
 
-A reader halfway through the series when it moves has code from the old version, and the next chapter may not fit it. Write a note for them in a `changes` field in `tutorial/series.yml`. It says what changed since the edition before: the date, the new version, what changed in the reader's code chapter by chapter, and a link to the old edition.
+A reader halfway through the series when it moves has code from the old version, and the next chapter may not fit it. Write a short note for them: the date, the new version, what changed in the reader's code chapter by chapter, and a link to the old version at its tag, such as `https://github.com/JohannesCleve/plus-out-bevy/tree/bevy-0.20.1/tutorial`.
 
-Write the note in Markdown, as a block: `changes: |`, then the note's lines, indented. Links and inline code work. Give it a comment, as the other fields have:
-
-```yaml
-# What changed since the edition before, in Markdown. The site shows it to
-# readers who are still on an older edition.
-changes: |
-  On 12 March 2027 the series moved from Bevy 0.20.1 to 0.21.0.
-
-  - Chapter 6: what changed in the reader's code, and why.
-  - Chapter 12: the same for this chapter.
-
-  The [Bevy 0.20.1 edition](/tutorials/plus-out/editions/bevy-0.20.1) stays on the site for readers who started on it.
-```
-
-- The site shows the newest edition's note to readers on an older edition, with a button to move up, and each chapter page links to it.
-- Link to the old edition by its address on the site, `/tutorials/plus-out/editions/bevy-0.20.1`. Its chapters and step folders are on GitHub too, at `https://github.com/JohannesCleve/plus-out-bevy/tree/bevy-0.20.1/tutorial`.
-- Each edition has its own note: the `series.yml` at a tag holds that edition's note. So replace the note from the move before instead of adding to it. That one stays at its own tag.
+The site has no place to show this note yet. Before the first move, give it one in the site's repository: for example an `updated` field in `series.yml`, shown on the series page and above each chapter.
 
 ## 9. Merge and publish (ask first)
 
@@ -206,8 +177,6 @@ changes: |
    git push origin main
    git push origin bevy-0.20.1
    ```
-
-   Keep every version tag. If a tag is deleted, the site retires its edition and moves its readers to the newest.
 
 4. With the owner's yes, redeploy the site. Then open the series page and a few chapters on the live site.
 
