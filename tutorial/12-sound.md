@@ -7,7 +7,7 @@ endsWith: A game that plays a sound for every tap, win, loss, new board and new 
 minutes: 60
 rust: 1.100.1
 bevy: 0.20.1
-checked: 2026-12-06
+checked: 2026-12-09
 step: steps/12-sound
 ---
 
@@ -492,7 +492,7 @@ called `Result::unwrap()` on an `Err` value: UnrecognizedFormat
 test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.01s
 ```
 
-It compiles, and three tests pass. But `decoder` panics, deep in Bevy's own `audio_source.rs`, with `UnrecognizedFormat`. Without the feature, rodio knows no file format at all, so it can't make sense of the bytes, and Bevy calls `unwrap` on its answer. In the game, the same panic would stop everything the moment the first sound played. A panic inside a crate you didn't write often means a feature is missing, so check `Cargo.toml` first. Put `"wav"` back.
+It compiles, and three tests pass. But `decoder` panics, deep in Bevy's own `audio_source.rs`, with `UnrecognizedFormat`. Without the feature, rodio knows no file format at all, so it can't make sense of the bytes, and Bevy calls `unwrap` on its answer. A panic inside a crate you didn't write often means a feature is missing, so check `Cargo.toml` first. The game would stop even sooner. Without any file format, Bevy's audio plugin doesn't make its store of sounds, which the next section fills at start-up. So the game would stop as soon as its window opened, with the "Resource does not exist" of chapter 8. Put `"wav"` back.
 
 ## A bank of sounds
 

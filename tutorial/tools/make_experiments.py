@@ -82,9 +82,9 @@ LIST = [
     Experiment("12-sound", "why-start-from-silence", "Step 12 without the swell", [
         ("game/src/sound.rs", "(t / ATTACK).min(1.0) * ", ""),
     ]),
-    # Not "what-if-bevy-cant-read-wav" yet. Without an audio format, Bevy's
-    # AudioPlugin adds no Assets<AudioSource>, so the game stops as its window
-    # opens, where chapter 12 says it stops at the first sound.
+    Experiment("12-sound", "what-if-bevy-cant-read-wav", "Step 12 without Bevy's wav feature", [
+        ("game/Cargo.toml", '"bevy_audio", "wav"]', '"bevy_audio"]'),
+    ]),
     Experiment("13-the-backdrop-shader", "what-if-the-shader-has-a-mistake", "Step 13 with smothstep in the shader", [
         ("game/assets/shaders/backdrop.wesl", "smoothstep(0.0, 1.0, uv.y)", "smothstep(0.0, 1.0, uv.y)"),
     ]),
